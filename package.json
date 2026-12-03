@@ -5,8 +5,8 @@
   "scripts": {
     "start": "next dev",
     "dev": "cross-env INIT_CWD=$PWD next dev",
-    "build": "next build && cross-env NODE_OPTIONS='--experimental-json-modules' node ./scripts/postbuild.mjs && opennextjs-cloudflare build --skipNextBuild",
-    "build:cf": "opennextjs-cloudflare build",
+    "build": "next build && cross-env NODE_OPTIONS='--experimental-json-modules' node ./scripts/postbuild.mjs && opennextjs-cloudflare build --skipNextBuild --dangerouslyUseUnsupportedNextVersion",
+    "build:cf": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion",
     "preview:cf": "pnpm build:cf && wrangler dev",
     "deploy:cf": "pnpm build:cf && wrangler deploy",
     "serve": "next start",
