@@ -14,6 +14,7 @@
 
 # next.js
 /.next/
+/.open-next/
 /out/
 public/sitemap.xml
 .vercel

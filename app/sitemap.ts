@@ -74,7 +74,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'contact',
     'ebook',
     // 'pricing',
-    // 'refund-policy',
     'privacy-policy',
     'terms-and-conditions',
   ].map((route) => ({

@@ -32,7 +32,6 @@ export default function Footer() {
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             <Link href="/ebook" className="hover:text-gray-900 dark:hover:text-gray-100 transition-colors underline decoration-gray-200 dark:decoration-gray-700 underline-offset-4">eBook</Link>
-            <Link href="/refund-policy" className="hover:text-gray-900 dark:hover:text-gray-100 transition-colors underline decoration-gray-200 dark:decoration-gray-700 underline-offset-4">Refund Policy</Link>
             <Link href="/privacy-policy" className="hover:text-gray-900 dark:hover:text-gray-100 transition-colors underline decoration-gray-200 dark:decoration-gray-700 underline-offset-4">Privacy</Link>
             <Link href="/terms-and-conditions" className="hover:text-gray-900 dark:hover:text-gray-100 transition-colors underline decoration-gray-200 dark:decoration-gray-700 underline-offset-4">Terms</Link>
             <Link href="/sitemap.xml" className="hover:text-gray-900 dark:hover:text-gray-100 transition-colors underline decoration-gray-200 dark:decoration-gray-700 underline-offset-4">Sitemap</Link>

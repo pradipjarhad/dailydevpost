@@ -9,6 +9,11 @@ const redirects = [
         "permanent": true
     },
     {
+        "source": "/refund-policy",
+        "destination": "/ebook",
+        "permanent": true
+    },
+    {
         "source": "/categories",
         "destination": "/topics",
         "permanent": true
