@@ -68,7 +68,7 @@ export default function EbookClient() {
   useEffect(() => {
     const handleScroll = () => {
       if (!purchaseSectionRef.current) return
-      
+
       const purchaseSectionTop = purchaseSectionRef.current.getBoundingClientRect().top
       const purchaseSectionHeight = purchaseSectionRef.current.getBoundingClientRect().height
       const screenHeight = window.innerHeight
@@ -83,7 +83,7 @@ export default function EbookClient() {
         setShowStickyBar(false)
       }
     }
-    
+
     window.addEventListener('scroll', handleScroll)
     handleScroll()
     return () => window.removeEventListener('scroll', handleScroll)
@@ -521,7 +521,7 @@ export default function EbookClient() {
         <div className="md:col-span-4 flex flex-col items-center text-center space-y-4">
           <div className="relative w-28 h-28 rounded-full overflow-hidden border-2 border-primary-500 shadow-md">
             <Image
-              src="/static/images/avatar.png"
+              src="/static/images/pradip.png"
               alt="Pradip Jarhad"
               fill
               sizes="112px"
@@ -657,10 +657,9 @@ export default function EbookClient() {
       </div>
 
       {/* Sticky Purchase Bar */}
-      <div 
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-3xl bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-2xl flex items-center justify-between transition-all duration-500 ease-out ${
-          showStickyBar ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0 pointer-events-none'
-        }`}
+      <div
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-3xl bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-2xl flex items-center justify-between transition-all duration-500 ease-out ${showStickyBar ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0 pointer-events-none'
+          }`}
       >
         <div className="flex items-center space-x-3.5 pl-1.5">
           {/* Small Cover Image */}
