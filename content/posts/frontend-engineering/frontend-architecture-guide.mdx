@@ -70,20 +70,16 @@ For years, we all built Single-Page Applications (SPAs). The idea was simple. Se
 But that method is broken. It costs too much battery life. It blocks the browser from actually working. That era is finally over.
 
 ### SPA vs Server-First Architecture
-When discussing **server components vs client components**, you have to understand the core differences driving **modern frontend system design**:
+When choosing between Server Components and Client Components, the core tradeoff is bundle cost versus interactivity:
 
-*   **Single-Page Applications (SPAs):** Great for highly complex, dashboard-only tools (like Figma). But terrible for initial load times, SEO, and mobile performance because the browser has to download and parse a massive JavaScript bundle before showing any UI.
-*   **Server-First Architecture (Next.js):** The server completely builds the HTML and sends it to the browser. The user sees the page instantly. JavaScript is only downloaded for the small, specific parts of the page that actually need to be clicked or typed into.
+*   **Single-Page Applications (SPAs):** Well-suited for dense, stateful tools (like a canvas editor), but slower on initial load and mobile CPUs when the browser has to download and hydrate a large JavaScript bundle before painting meaningful content.
+*   **Server-First Architecture (Next.js):** The server renders HTML directly and ships client JavaScript only for the interactive islands that actually need state or browser event listeners.
 
 ### Breaking the SPA Mindset
-If you want to adopt **frontend architecture best practices** today, you have to break the SPA mindset. You are no longer building an app running in the browser that asks a server for data. You are building a **server first frontend architecture**. 
-
-We call this **Island Architecture**, one of the most critical **frontend architecture patterns**. The vast majority of a page, sometimes up to 90% of a dashboard, should just be static HTML. It is generated safely on the server. The interactive parts (like a complex drag-and-drop tool or a date picker) are just isolated "islands" of JavaScript. 
+Modern server-first architecture means flipping your default: start on the server and opt into client components selectively, creating isolated interactive islands instead of shipping the entire tree to the browser.
 
 ### The `'use client'` Trap
-In Next.js 15, everything is a Server Component by default. But I didn't realize that importing one heavy tool inside a `'use client'` file completely poisoned the rest of the app. If you mark an outer wrapper component with `'use client'`, you pull every single piece of code inside it back into the client bundle. 
-
-**Frontend architecture best practices dictate:** If a component doesn't explicitly need `useState`, `useEffect`, or a click listener, it stays on the server. Period. Keep your server components pure.
+In Next.js App Router, components are Server Components by default. Importing a heavy utility into a `'use client'` wrapper pulls its dependency tree into the client bundle—so keep `'use client'` boundaries as close to the interactive leaf components as possible.
 
 ---
 
@@ -120,14 +116,14 @@ By splitting the work between Edge speed and Origin power in this production env
 
 I used to hate writing REST APIs. You change one database field, forget to update the documentation, and the whole frontend breaks in production. The disconnect between the backend and frontend was stressful.
 
-Today, a true **production frontend architecture example** demands absolute type safety from end to end.
+Today, reliable full-stack architecture demands strict end-to-end type safety between backend responses and UI components.
 
 ### Why We Use the BFF Pattern
-Getting data to the UI safely requires a clear plan. In larger teams, a frontend might need to talk to 15 different microservices (Billing, Users, Analytics, Notifications).
+Getting data to the UI safely requires a clear boundary. In larger teams, a client might otherwise need to call 15 different microservices (Billing, Users, Analytics, Notifications).
 
-*(Read the full deep-dive: [The Backend-For-Frontend (BFF) Pattern Explained: Why Your Frontend Needs a Personal Assistant](/blog/the-backend-for-frontend-bff-pattern-explained))*
+*(Read the full deep-dive: [The BFF Pattern: React Server Components Changed Everything](/blog/backend-for-frontend-rsc-guide))*
 
-Instead of making the user's phone send 15 different network requests, we rely entirely on the **Backend for Frontend pattern**. 
+Instead of making the user's device fire 15 sequential network requests, we aggregate and shape payloads on the server using the **Backend-For-Frontend (BFF)** pattern. 
 
 Our Next.js server acts as the BFF. It talks to the microservices, gathers the data, shapes it exactly how the UI needs it, and hands it directly to the components. The user only receives the exact data they need to see. 
 

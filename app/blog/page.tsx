@@ -72,16 +72,12 @@ export default async function BlogPage() {
                 '@type': 'Person',
                 '@id': `${siteMetadata.siteUrl}/#person`,
                 name: siteMetadata.author,
-                jobTitle: 'Senior Frontend Engineer',
-                description: "Senior Frontend Engineer specializing in UI/UX and Ethical Design. Pradip translates daily development struggles into actionable lessons on React, JavaScript, and high-performance engineering.",
+                jobTitle: siteMetadata.personJobTitle,
+                description: siteMetadata.personDescription,
                 url: `${siteMetadata.siteUrl}/about`,
                 image: `${siteMetadata.siteUrl}/static/images/pradip-profile.jpg`,
                 worksFor: { '@id': `${siteMetadata.siteUrl}/#organization` },
-                knowsAbout: [
-                    'React', 
-                    'User Experience Design', 
-                    'Frontend Engineering'
-                ],
+                knowsAbout: siteMetadata.personKnowsAbout,
                 sameAs: [
                     siteMetadata.twitter,
                     siteMetadata.github,

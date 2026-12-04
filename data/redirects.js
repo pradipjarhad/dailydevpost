@@ -85,22 +85,22 @@ const redirects = [
         "permanent": true
     },
     {
-        "source": "/blog/:category(ai-for-developers|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)/:slug",
+        "source": "/blog/:category(ai-for-developers|backend-engineering|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)/:slug",
         "destination": "/blog/:slug",
         "permanent": true
     },
     {
-        "source": "/blog/:category(ai-for-developers|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)",
+        "source": "/blog/:category(ai-for-developers|backend-engineering|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)",
         "destination": "/topics/:category",
         "permanent": true
     },
     {
-        "source": "/blog/category/:category(ai-for-developers|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)",
+        "source": "/blog/category/:category(ai-for-developers|backend-engineering|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)",
         "destination": "/topics/:category",
         "permanent": true
     },
     {
-        "source": "/blog/category/:category(ai-for-developers|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)/page/:page",
+        "source": "/blog/category/:category(ai-for-developers|backend-engineering|build-in-public|career-and-growth|debugging-and-fixes|dev-diary|frontend-engineering|javascript-deep-dives|performance-optimization|tooling-and-dx)/page/:page",
         "destination": "/topics/:category/page/:page",
         "permanent": true
     },

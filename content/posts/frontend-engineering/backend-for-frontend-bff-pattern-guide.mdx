@@ -25,24 +25,16 @@ thumbnailAlt: "Architectural overview of the BFF pattern in 2026, featuring RSC,
 ---
 
 > ### TL;DR
-> - **Modern Context**: RSC has blurred the lines of the BFF, acting as an implicit orchestration layer for Next.js apps.
-> - **The Core Problem**: Excessive client-side orchestration leads to unmanageable latency and payload bloat.
-> - **Production Hardships**: Real-world BFFs require circuit breakers, distributed tracing, and complex caching strategies.
-> - **Streaming**: 2026 systems leverage **React Suspense** and **Streaming SSR** to fulfill the BFF order progressively.
-
----
-
-### **Definitions for Distributed Systems**
-- **Orchestration**: Coordinating multiple service calls to fulfill a single user intent.
-- **Circuit Breaker**: Stops requests to a failing service to prevent cascading failures.
-- **Distributed Tracing**: Tracking a request across services using trace IDs (OpenTelemetry).
-- **Edge Aggregation**: Running BFF logic on **Vercel Edge Runtime** or **Cloudflare Workers**.
+> - **Modern Context**: React Server Components blur the lines of a traditional BFF, acting as an implicit orchestration layer for Next.js apps.
+> - **The Core Problem**: Excessive client-side fetching creates request waterfalls and payload bloat.
+> - **Production Reality**: Real BFFs need circuit breakers, distributed tracing, and deliberate caching strategies.
+> - **Streaming**: React Suspense and Streaming SSR let you flush critical UI before slow downstream services finish.
 
 ---
 
 > [!TIP]
-> ### The 2026 BFF Perspective
-> In contemporary architecture, the **BFF pattern** is less about "where the code lives" and more about "where the data is shaped." While **React Server Components** handle much of the web-specific orchestration today, a robust BFF remains the primary buffer for security, payload optimization, and cross-platform consistency.
+> ### The BFF Perspective
+> The **Backend-For-Frontend (BFF)** pattern is less about "where the code lives" and more about "where the data is shaped." While **React Server Components** handle web-specific orchestration cleanly, a dedicated BFF (in .NET, Node.js, or Go) still matters for multi-client payloads, security boundaries, and cross-platform consistency.
 
 ---
 
@@ -50,11 +42,11 @@ I used to think a Backend-For-Frontend (BFF) was just unnecessary glue code.
 
 Early on, I pushed for "clean" microservice architectures where the frontend talked to APIs directly. It worked fine in development. Then we launched a global logistics dashboard that had to run on tablets in rural warehouses. 
 
-Our API forced the client to make 15 sequential requests just to show a single shipment's status. On a 3G connection with 400ms of latency per round trip, the "Time to Interactive" was nearly 10 seconds. We were technically "clean," but operationally broken. 
+Our API forced the client to make 15 sequential requests just to show a single shipment's status. On a 3G connection with 400ms of latency per round trip, Time to Interactive hit nearly 10 seconds. We were technically "clean," but operationally broken.
 
-The physics of the network don't care about your clean abstractions. 
+The physics of the network don't care about clean abstractions.
 
-In this audit, we'll look at the **BFF pattern frontend** through the lens of production reality in 2026. We'll discuss why **RSC** is changing the game, how to handle the inevitable failures of downstream services, and why **caching** is where most teams actually fail.
+In this audit, we'll look at how the BFF pattern works in production—why **React Server Components** simplify web aggregation, how to handle partial failures from downstream services, and why caching is where most teams actually stumble.
 
 ---
 
@@ -234,4 +226,4 @@ If you are currently re-evaluating your data flow, I highly recommend reading ou
 ---
 
 > [!TIP]
-> This post is part of our [Frontend Engineering Architecture](/blog/frontend-architecture-guide) Pillar. To see how this fits into the 2026 landscape of **frontend system design**, [start with the roadmap here](/blog/frontend-development-roadmap-2026).
+> Part of our [Frontend Engineering Architecture](/blog/frontend-architecture-guide) series. See also our [Frontend Development Roadmap](/blog/frontend-development-roadmap-2026).

@@ -11,9 +11,9 @@ import { notFound } from 'next/navigation'
 import Breadcrumbs from '@/components/Breadcrumbs'
 
 export const metadata: Metadata = genPageMetadata({
-  title: 'About DailyDevPost | Performance Engineering & Technical Mastery',
+  title: 'About DailyDevPost | Full-Stack Engineering & Technical Mastery',
   description:
-    'The lab for the Craftsman Developer. We document the hard-earned logic of Performance Optimization, Frontend Architecture, and AI-Assisted Engineering.',
+    'The lab for the Craftsman Developer. We document the hard-earned logic of Full-Stack Architecture, .NET Backend Systems, Performance Optimization, and AI-Assisted Engineering.',
   path: 'about',
 })
 
@@ -77,18 +77,11 @@ export default function Page() {
         '@id': `${siteMetadata.siteUrl}/#person`,
         name: author.name,
         image: `${siteMetadata.siteUrl}/static/images/pradip-profile.jpg`,
-        jobTitle: author.occupation || 'Software Developer',
-        description: "Software Developer specializing in UI/UX and Ethical Design. Pradip translates daily development struggles into actionable lessons on React, Next, JavaScript, and high-performance engineering.",
+        jobTitle: author.occupation || siteMetadata.personJobTitle,
+        description: siteMetadata.personDescription,
         url: `${siteMetadata.siteUrl}/about`,
         worksFor: { '@id': `${siteMetadata.siteUrl}/#organization` },
-        knowsAbout: [
-          'React',
-          'Next.js',
-          'JavaScript',
-          'TypeScript',
-          'User Experience Design',
-          'Frontend Engineering'
-        ],
+        knowsAbout: siteMetadata.personKnowsAbout,
         sameAs: [
           author.twitter,
           author.linkedin,

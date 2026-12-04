@@ -70,6 +70,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     'blog',
     'topics',
+    'newsletter',
+    'projects',
     'about',
     'contact',
     'ebook',

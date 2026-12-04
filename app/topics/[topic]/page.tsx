@@ -68,7 +68,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         <p>{meta.detail}</p>
         <p>
           This topic collects <strong>{postCount} article{postCount === 1 ? '' : 's'}</strong> that explain the core ideas, patterns, and decisions behind {meta.title.toLowerCase()}.
-          Use this page as your reference for practical engineering insights, performance trade-offs, and scalable frontend design.
+          Use this page as your reference for practical engineering insights, performance trade-offs, and scalable full-stack design.
         </p>
       </div>
       <ListLayoutWithCategories

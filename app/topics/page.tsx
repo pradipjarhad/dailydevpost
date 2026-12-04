@@ -10,7 +10,7 @@ import topicMeta from '@/data/topicMeta'
 export const metadata: Metadata = genPageMetadata({
   title: 'Topics',
   path: 'topics',
-  description: 'Browse DailyDevPost topics for frontend engineering, AI developer tooling, debugging, performance optimization, and career growth.',
+  description: 'Browse DailyDevPost topics for full-stack engineering, .NET backend systems, AI developer workflows, debugging, performance optimization, and career growth.',
 })
 
 const SortedCategories = Object.entries(categoryData)
@@ -28,7 +28,7 @@ export default function TopicsPage() {
             Discover the developer topics
           </h1>
           <p className="max-w-5xl text-lg leading-8 text-gray-600 dark:text-gray-300">
-            DailyDevPost organizes the best frontend engineering, AI workflow, debugging, performance, and product development content into practical topic hubs you can use right away.
+            DailyDevPost organizes the best full-stack engineering, backend &amp; .NET systems, AI workflow, debugging, performance, and product development content into practical topic hubs you can use right away.
           </p>
         </div>
 

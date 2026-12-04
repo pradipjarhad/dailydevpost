@@ -10,7 +10,7 @@ type AdSlotProps = {
 }
 
 export default function AdSlot({ slotId, className, style }: AdSlotProps) {
-  const clientId = siteMetadata.adSenseClient
+  const clientId = siteMetadata.adSenseEnabled ? siteMetadata.adSenseClient : ''
 
   useEffect(() => {
     if (typeof window === 'undefined' || !slotId || !clientId) {

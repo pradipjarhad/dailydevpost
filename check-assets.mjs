@@ -31,7 +31,7 @@ async function checkAssets() {
         const content = fs.readFileSync(post, 'utf8');
         const { data } = matter(content);
 
-        if (data.thumbnail) {
+        if (data.thumbnail && !data.thumbnail.startsWith('http')) {
             const thumbPath = path.join(process.cwd(), 'public', data.thumbnail);
             if (!fs.existsSync(thumbPath)) {
                 console.error(`[MISSING THUMBNAIL] ${path.relative(process.cwd(), post)}: ${data.thumbnail}`);

@@ -6,8 +6,12 @@ export const formatCategoryTitle = (segment: string) => {
         'javascript': 'JavaScript',
         'typescript': 'TypeScript',
         'reactjs': 'React.js',
+        'dotnet': '.NET',
+        'aspnet': 'ASP.NET',
+        'csharp': 'C#',
+        'apis': 'APIs',
     }
-    const acronyms = ['DX', 'AI', 'SEO', 'CSS', 'JS', 'HTML', 'API', 'UI', 'UX', 'IT']
+    const acronyms = ['DX', 'AI', 'SEO', 'CSS', 'JS', 'HTML', 'API', 'UI', 'UX', 'IT', 'SQL']
     
     return segment
         .split('-')
