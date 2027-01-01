@@ -1,4 +1,5 @@
 import React from 'react'
+import { optimizeImageUrl } from '../../lib/images'
 
 interface ArticleImageProps {
   src: string
@@ -25,7 +26,7 @@ export default function ArticleImage({
     <figure className="article-fig not-prose my-8">
       <div className="relative aspect-video w-full overflow-hidden rounded-lg">
         <img
-          src={src}
+          src={optimizeImageUrl(src, 1200)}
           alt={resolvedAlt}
           width={1200}
           height={675}

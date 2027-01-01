@@ -1,18 +1,19 @@
 ---
-import '@fontsource/inter/400.css'
-import '@fontsource/inter/500.css'
-import '@fontsource/inter/600.css'
-import '@fontsource/inter/700.css'
-import '@fontsource/inter/800.css'
-import '@fontsource/inter/900.css'
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-500.css'
+import '@fontsource/inter/latin-600.css'
+import '@fontsource/inter/latin-700.css'
+import '@fontsource/inter/latin-800.css'
+import '@fontsource/inter/latin-900.css'
 import '../styles/tailwind.css'
 import '../styles/custom.css'
 
+import { ClientRouter } from 'astro:transitions'
 import siteMetadata from '../lib/siteMetadata'
 import Header from '../components/astro/Header.astro'
 import Footer from '../components/astro/Footer.astro'
 import SectionContainer from '../components/astro/SectionContainer.astro'
-import SearchIsland from '../components/react/SearchIsland'
+import SearchLauncher from '../components/astro/SearchLauncher.astro'
 
 export interface Props {
   title?: string
@@ -147,22 +148,32 @@ const googleVerification = siteMetadata.verification?.google
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <!-- Prevent dark-mode FOUC -->
+    <!-- Prevent dark-mode FOUC & preserve across ClientRouter swaps -->
     <script is:inline define:vars={{ defaultTheme: siteMetadata.theme || 'dark' }}>
       (function () {
-        try {
-          const stored = localStorage.getItem('theme');
-          const theme = stored || defaultTheme;
-          const isDark =
-            theme === 'dark' ||
-            (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.classList.toggle('dark', isDark);
-        } catch (e) {
-          document.documentElement.classList.add('dark');
+        function getIsDark() {
+          try {
+            const stored = localStorage.getItem('theme');
+            const theme = stored || defaultTheme;
+            return (
+              theme === 'dark' ||
+              (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            );
+          } catch (e) {
+            return true;
+          }
+        }
+        document.documentElement.classList.toggle('dark', getIsDark());
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:before-swap', (ev) => {
+            ev.newDocument.documentElement.classList.toggle('dark', getIsDark());
+          });
         }
       })();
     </script>
 
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body class="bg-white pl-[calc(100vw-100%)] text-black antialiased dark:bg-gray-950 dark:text-white">
@@ -176,12 +187,16 @@ const googleVerification = siteMetadata.verification?.google
       </div>
     </SectionContainer>
 
-    <SearchIsland client:idle />
+    <SearchLauncher />
 
     {gaId && (
       <script is:inline define:vars={{ gaId }}>
         (function () {
+          if (window.__gaInitialized) return;
+          window.__gaInitialized = true;
           let loaded = false;
+          let lastTrackedPath = window.location.pathname;
+
           function loadGA() {
             if (loaded) return;
             loaded = true;
@@ -196,10 +211,22 @@ const googleVerification = siteMetadata.verification?.google
             }
             window.gtag = gtag;
             gtag('js', new Date());
-            gtag('config', gaId, { page_path: window.location.pathname });
+            lastTrackedPath = window.location.pathname;
+            gtag('config', gaId, { page_path: lastTrackedPath });
           }
+
           ['scroll', 'mousemove', 'touchstart', 'keydown'].forEach((evt) => {
             window.addEventListener(evt, loadGA, { once: true, passive: true });
+          });
+
+          document.addEventListener('astro:page-load', () => {
+            if (loaded && typeof window.gtag === 'function') {
+              const currentPath = window.location.pathname;
+              if (currentPath !== lastTrackedPath) {
+                lastTrackedPath = currentPath;
+                window.gtag('config', gaId, { page_path: currentPath });
+              }
+            }
           });
         })();
       </script>

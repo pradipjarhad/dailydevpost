@@ -1,0 +1,59 @@
+<div id="search-modal-root" transition:persist="search-modal"></div>
+
+<script>
+  let mounted = false
+  let mounting: Promise<void> | null = null
+
+  async function ensureSearchMounted() {
+    if (mounted) return
+    if (!mounting) {
+      mounting = import('../../lib/mountSearch').then(({ mountSearch }) => {
+        const root = document.getElementById('search-modal-root')
+        if (root) {
+          mountSearch(root)
+          mounted = true
+        }
+      })
+    }
+    await mounting
+  }
+
+  async function openSearch() {
+    const wasMounted = mounted
+    await ensureSearchMounted()
+    if (!wasMounted) {
+      // Allow React/KBar to attach its open-kbar listener on mount
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new CustomEvent('open-kbar'))
+      })
+    }
+  }
+
+  if (!(window as unknown as { __searchLauncherBound?: boolean }).__searchLauncherBound) {
+    ;(window as unknown as { __searchLauncherBound?: boolean }).__searchLauncherBound = true
+
+    window.addEventListener('open-kbar', () => {
+      if (!mounted) {
+        openSearch()
+      }
+    })
+
+    window.addEventListener('keydown', (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (!mounted) {
+          e.preventDefault()
+          openSearch()
+        }
+      }
+    })
+  }
+
+  function checkQueryParam() {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('q')) {
+      ensureSearchMounted()
+    }
+  }
+
+  document.addEventListener('astro:page-load', checkQueryParam)
+</script>

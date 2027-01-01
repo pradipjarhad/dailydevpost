@@ -11,6 +11,7 @@ import {
   type AuthorEntry,
   type PostEntry,
 } from '../lib/posts'
+import { optimizeImageUrl } from '../lib/images'
 import SectionContainer from '../components/astro/SectionContainer.astro'
 import ReadingProgressBar from '../components/astro/ReadingProgressBar.astro'
 import ScrollTopAndComment from '../components/astro/ScrollTopAndComment.astro'
@@ -113,7 +114,7 @@ const editUrl = `${siteMetadata.siteRepo}/blob/main/${post.filePath || `content/
             {post.data.thumbnail && (
               <div class="relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-gray-900">
                 <img
-                  src={post.data.thumbnail}
+                  src={optimizeImageUrl(post.data.thumbnail, 1200)}
                   alt={
                     post.data.thumbnailAlt ||
                     `Cover image for ${(post.data.tags || []).join(', ') || 'programming'} concepts for: ${post.data.title}`
@@ -156,7 +157,7 @@ const editUrl = `${siteMetadata.siteRepo}/blob/main/${post.filePath || `content/
                           class="relative mb-3 block aspect-[3/2] w-full overflow-hidden rounded-lg"
                         >
                           <img
-                            src={rel.data.thumbnail}
+                            src={optimizeImageUrl(rel.data.thumbnail, 600)}
                             alt={`Illustration of ${(rel.data.tags || []).join(', ') || 'programming'} concepts for: ${rel.data.title}`}
                             width="600"
                             height="400"

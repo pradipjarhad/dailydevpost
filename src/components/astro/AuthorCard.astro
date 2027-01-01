@@ -1,6 +1,7 @@
 ---
 import SocialIcon from '../social-icons'
 import type { AuthorEntry } from '../../lib/posts'
+import { optimizeImageUrl } from '../../lib/images'
 
 export interface Props {
   author: AuthorEntry
@@ -15,10 +16,12 @@ const { name, avatar, occupation, email, twitter, linkedin, github, description 
     {avatar && (
       <div class="flex-shrink-0">
         <img
-          src={avatar}
+          src={optimizeImageUrl(avatar, 200)}
           alt={name}
           width="100"
           height="100"
+          loading="lazy"
+          decoding="async"
           class="rounded-full object-cover shadow-lg shadow-blue-500/10 ring-4 ring-blue-500/20 transition-all duration-300 hover:scale-105 hover:shadow-blue-500/20 hover:ring-blue-500 dark:ring-blue-400/20 dark:hover:ring-blue-400"
           style="width: 6rem; height: auto;"
         />

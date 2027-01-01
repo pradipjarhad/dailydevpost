@@ -47,38 +47,61 @@ const showCommentBtn = Boolean(commentsEnabled && siteMetadata.comments?.provide
 
 <script is:inline>
   (function () {
-    const container = document.getElementById('scroll-top-comment');
-    const topBtn = document.getElementById('scroll-to-top-btn');
-    const commentBtn = document.getElementById('scroll-to-comment-btn');
-    if (!container) return;
-
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 50) {
-        container.classList.remove('hidden');
-        container.classList.add('flex');
-      } else {
-        container.classList.add('hidden');
-        container.classList.remove('flex');
+    function initScrollTop() {
+      if (window.__scrollTopAbort) {
+        window.__scrollTopAbort.abort();
       }
-    }, { passive: true });
+      const controller = new AbortController();
+      window.__scrollTopAbort = controller;
+      const { signal } = controller;
 
-    window.addEventListener('ebook-cta-visible', (e) => {
-      const visible = e.detail;
-      if (visible) {
-        container.classList.remove('bottom-8');
-        container.classList.add('bottom-[130px]', 'md:bottom-8');
-      } else {
-        container.classList.remove('bottom-[130px]', 'md:bottom-8');
-        container.classList.add('bottom-8');
+      const container = document.getElementById('scroll-top-comment');
+      const topBtn = document.getElementById('scroll-to-top-btn');
+      const commentBtn = document.getElementById('scroll-to-comment-btn');
+      if (!container) return;
+
+      function onScroll() {
+        if (window.scrollY > 50) {
+          container.classList.remove('hidden');
+          container.classList.add('flex');
+        } else {
+          container.classList.add('hidden');
+          container.classList.remove('flex');
+        }
       }
-    });
 
-    if (topBtn) {
-      topBtn.addEventListener('click', () => window.scrollTo({ top: 0 }));
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
+      onScroll();
+
+      window.addEventListener('ebook-cta-visible', (e) => {
+        const visible = e.detail;
+        if (visible) {
+          container.classList.remove('bottom-8');
+          container.classList.add('bottom-[130px]', 'md:bottom-8');
+        } else {
+          container.classList.remove('bottom-[130px]', 'md:bottom-8');
+          container.classList.add('bottom-8');
+        }
+      }, { signal });
+
+      if (topBtn) {
+        topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }), { signal });
+      }
+      if (commentBtn) {
+        commentBtn.addEventListener('click', () => {
+          document.getElementById('comment')?.scrollIntoView({ behavior: 'smooth' });
+        }, { signal });
+      }
     }
-    if (commentBtn) {
-      commentBtn.addEventListener('click', () => {
-        document.getElementById('comment')?.scrollIntoView();
+
+    if (!window.__scrollTopInit) {
+      window.__scrollTopInit = true;
+      document.addEventListener('astro:page-load', initScrollTop);
+      document.addEventListener('astro:before-swap', () => {
+        if (window.__scrollTopAbort) {
+          window.__scrollTopAbort.abort();
+          window.__scrollTopAbort = null;
+        }
       });
     }
   })();

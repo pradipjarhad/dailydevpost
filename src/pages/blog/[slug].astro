@@ -1,14 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
-import 'katex/dist/katex.css'
 import '../../styles/prism.css'
 
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PostLayout from '../../layouts/PostLayout.astro'
 import PostSimple from '../../layouts/PostSimple.astro'
 import PostBanner from '../../layouts/PostBanner.astro'
-import EbookFloatingCTA from '../../components/react/EbookFloatingCTA'
+import EbookFloatingCTA from '../../components/astro/EbookFloatingCTA.astro'
 import { mdxComponents } from '../../components/mdx'
 import siteMetadata from '../../lib/siteMetadata'
 import {
@@ -58,6 +57,7 @@ const authorDetails: AuthorEntry[] = authorIds
   .filter((a): a is AuthorEntry => Boolean(a))
 
 const { Content, headings } = await render(post)
+const hasMath = /\$\$[\s\S]+?\$\$|\$[^\s$][^$\n]*\$/.test(post.body || '')
 const relatedPosts = getRelatedPosts(post, allPosts, 2)
 const tagCounts = getTagCounts(allPosts)
 const articleGraph = buildArticleGraph(post, authorDetails)
@@ -89,6 +89,7 @@ const Layout = layouts[layoutName] || PostLayout
   authors={authorDetails.map((a) => a.data.name)}
   jsonLd={articleGraph}
 >
+  {hasMath && <link rel="stylesheet" href="/static/katex/katex.min.css" slot="head" />}
   <Layout
     post={post}
     authorDetails={authorDetails}
@@ -100,5 +101,5 @@ const Layout = layouts[layoutName] || PostLayout
   >
     <Content components={mdxComponents} />
   </Layout>
-  <EbookFloatingCTA client:idle />
+  <EbookFloatingCTA />
 </BaseLayout>

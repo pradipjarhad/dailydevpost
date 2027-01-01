@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { navigate } from 'astro:transitions/client'
 import {
   KBarAnimator,
   KBarPortal,
@@ -85,7 +86,7 @@ function SearchBridge() {
             day: 'numeric',
           }),
           perform: () => {
-            window.location.href = `/${doc.path}`
+            navigate(`/${doc.path}`)
           },
         }))
         setActions(mapped)

@@ -66,6 +66,10 @@ export default defineConfig({
     imageService: 'compile',
   }),
   integrations: [react(), mdx(), tailwind({ applyBaseStyles: false })],
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   vite: {
     envPrefix: ['PUBLIC_', 'NEXT_PUBLIC_'],
   },

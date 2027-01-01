@@ -77,93 +77,113 @@ const filteredToc = (headings || []).filter((h) => h.depth === 2 || h.depth === 
 
 <script is:inline>
   (function () {
-    const toggleBtn = document.getElementById('toc-mobile-toggle');
-    const mobileContent = document.getElementById('toc-mobile-content');
-    const chevron = document.getElementById('toc-mobile-chevron');
-    const links = Array.from(document.querySelectorAll('.toc-link'));
-    if (!links.length) return;
+    function initToc() {
+      if (window.__tocAbort) {
+        window.__tocAbort.abort();
+      }
+      const controller = new AbortController();
+      window.__tocAbort = controller;
+      const { signal } = controller;
 
-    if (toggleBtn && mobileContent && chevron) {
-      let open = false;
-      toggleBtn.addEventListener('click', () => {
-        open = !open;
-        toggleBtn.setAttribute('aria-expanded', String(open));
-        chevron.classList.toggle('rotate-180', open);
-        if (open) {
-          mobileContent.classList.remove('max-h-0', 'opacity-0', 'overflow-hidden');
-          mobileContent.classList.add('max-h-[70vh]', 'opacity-100', 'mt-2', 'overflow-y-auto', 'custom-scrollbar');
-        } else {
-          mobileContent.classList.add('max-h-0', 'opacity-0', 'overflow-hidden');
-          mobileContent.classList.remove('max-h-[70vh]', 'opacity-100', 'mt-2', 'overflow-y-auto', 'custom-scrollbar');
+      const toggleBtn = document.getElementById('toc-mobile-toggle');
+      const mobileContent = document.getElementById('toc-mobile-content');
+      const chevron = document.getElementById('toc-mobile-chevron');
+      const links = Array.from(document.querySelectorAll('.toc-link'));
+      if (!links.length) return;
+
+      if (toggleBtn && mobileContent && chevron) {
+        let open = false;
+        toggleBtn.addEventListener('click', () => {
+          open = !open;
+          toggleBtn.setAttribute('aria-expanded', String(open));
+          chevron.classList.toggle('rotate-180', open);
+          if (open) {
+            mobileContent.classList.remove('max-h-0', 'opacity-0', 'overflow-hidden');
+            mobileContent.classList.add('max-h-[70vh]', 'opacity-100', 'mt-2', 'overflow-y-auto', 'custom-scrollbar');
+          } else {
+            mobileContent.classList.add('max-h-0', 'opacity-0', 'overflow-hidden');
+            mobileContent.classList.remove('max-h-[70vh]', 'opacity-100', 'mt-2', 'overflow-y-auto', 'custom-scrollbar');
+          }
+        }, { signal });
+      }
+
+      const slugs = [...new Set(links.map((l) => l.getAttribute('data-toc-link')).filter(Boolean))];
+      let manualScroll = false;
+
+      function setActive(activeId) {
+        links.forEach((link) => {
+          const id = link.getAttribute('data-toc-link');
+          const active = id === activeId;
+          const dot = link.querySelector('.toc-dot');
+          if (dot) {
+            link.classList.toggle('text-primary-500', active);
+            link.classList.toggle('font-bold', active);
+            link.classList.toggle('text-gray-500', !active);
+            link.classList.toggle('dark:text-gray-400', !active);
+            dot.classList.toggle('w-4', active);
+            dot.classList.toggle('bg-primary-500', active);
+            dot.classList.toggle('w-1.5', !active);
+            dot.classList.toggle('bg-gray-200', !active);
+            dot.classList.toggle('dark:bg-gray-700', !active);
+          } else {
+            link.classList.toggle('text-primary-600', active);
+            link.classList.toggle('font-medium', active);
+            link.classList.toggle('dark:text-primary-400', active);
+          }
+        });
+      }
+
+      function onScroll() {
+        if (manualScroll) return;
+        let current = '';
+        for (const id of slugs) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= 120) {
+            current = id;
+          } else if (el) {
+            break;
+          }
         }
-      });
-    }
+        if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 50 && slugs.length) {
+          setActive(slugs[slugs.length - 1]);
+          return;
+        }
+        if (current) {
+          setActive(current);
+        } else if (window.scrollY < 100) {
+          setActive('');
+        } else if (slugs.length) {
+          setActive(slugs[0]);
+        }
+      }
 
-    const slugs = [...new Set(links.map((l) => l.getAttribute('data-toc-link')).filter(Boolean))];
-    let manualScroll = false;
-
-    function setActive(activeId) {
       links.forEach((link) => {
-        const id = link.getAttribute('data-toc-link');
-        const active = id === activeId;
-        const dot = link.querySelector('.toc-dot');
-        if (dot) {
-          link.classList.toggle('text-primary-500', active);
-          link.classList.toggle('font-bold', active);
-          link.classList.toggle('text-gray-500', !active);
-          link.classList.toggle('dark:text-gray-400', !active);
-          dot.classList.toggle('w-4', active);
-          dot.classList.toggle('bg-primary-500', active);
-          dot.classList.toggle('w-1.5', !active);
-          dot.classList.toggle('bg-gray-200', !active);
-          dot.classList.toggle('dark:bg-gray-700', !active);
-        } else {
-          link.classList.toggle('text-primary-600', active);
-          link.classList.toggle('font-medium', active);
-          link.classList.toggle('dark:text-primary-400', active);
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = link.getAttribute('data-toc-link');
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          manualScroll = true;
+          setActive(id);
+          const offset = target.getBoundingClientRect().top + window.pageYOffset - 80;
+          window.scrollTo({ top: offset, behavior: 'smooth' });
+          setTimeout(() => { manualScroll = false; }, 1000);
+        }, { signal });
+      });
+
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
+      setTimeout(onScroll, 200);
+    }
+
+    if (!window.__tocInit) {
+      window.__tocInit = true;
+      document.addEventListener('astro:page-load', initToc);
+      document.addEventListener('astro:before-swap', () => {
+        if (window.__tocAbort) {
+          window.__tocAbort.abort();
+          window.__tocAbort = null;
         }
       });
     }
-
-    function onScroll() {
-      if (manualScroll) return;
-      let current = '';
-      for (const id of slugs) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 120) {
-          current = id;
-        } else if (el) {
-          break;
-        }
-      }
-      if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 50 && slugs.length) {
-        setActive(slugs[slugs.length - 1]);
-        return;
-      }
-      if (current) {
-        setActive(current);
-      } else if (window.scrollY < 100) {
-        setActive('');
-      } else if (slugs.length) {
-        setActive(slugs[0]);
-      }
-    }
-
-    links.forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const id = link.getAttribute('data-toc-link');
-        const target = id ? document.getElementById(id) : null;
-        if (!target) return;
-        manualScroll = true;
-        setActive(id);
-        const offset = target.getBoundingClientRect().top + window.pageYOffset - 80;
-        window.scrollTo({ top: offset, behavior: 'smooth' });
-        setTimeout(() => { manualScroll = false; }, 1000);
-      });
-    });
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    setTimeout(onScroll, 200);
   })();
 </script>

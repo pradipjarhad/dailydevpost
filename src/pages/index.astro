@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import EbookPromoCard from '../components/react/EbookPromoCard'
+import EbookPromoCard from '../components/astro/EbookPromoCard.astro'
 import siteMetadata from '../lib/siteMetadata'
 import { editorialPillars } from '../../data/topicMeta'
 import { formatDate, getPostCategory, getPostSlug, getPublishedPosts } from '../lib/posts'
 import { buildHomeGraph } from '../lib/schema'
+import { optimizeImageUrl } from '../lib/images'
 
 const posts = await getPublishedPosts()
 const recentPosts = posts.slice(0, 4)
@@ -64,7 +65,7 @@ const homeGraph = buildHomeGraph()
         </div>
 
         <div class="w-full lg:col-span-5">
-          <EbookPromoCard client:load />
+          <EbookPromoCard />
         </div>
       </section>
 
@@ -141,12 +142,13 @@ const homeGraph = buildHomeGraph()
                       class="relative block aspect-[3/2] overflow-hidden bg-gray-900"
                     >
                       <img
-                        src={post.data.thumbnail}
+                        src={optimizeImageUrl(post.data.thumbnail, 800)}
                         alt={post.data.thumbnailAlt || post.data.title}
                         class="h-full w-full transform object-cover transition-transform duration-700 group-hover:scale-105"
                         width="600"
                         height="400"
                         loading={idx < 2 ? 'eager' : 'lazy'}
+                        fetchpriority={idx === 0 ? 'high' : undefined}
                         decoding="async"
                       />
                       <div class="pointer-events-none absolute inset-0 z-20 rounded-t-[1.5rem] ring-1 ring-inset ring-black/10 dark:ring-white/10"></div>

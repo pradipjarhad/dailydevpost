@@ -1,0 +1,185 @@
+<div
+  id="ebook-floating-cta"
+  role="complementary"
+  aria-label="eBook Recommendation"
+  class="pointer-events-none fixed bottom-4 left-4 right-4 z-40 hidden translate-y-8 rounded-2xl border border-slate-200/80 bg-white/95 p-3.5 opacity-0 shadow-2xl backdrop-blur-md transition-all duration-[350ms] ease-out motion-safe:transition-all motion-safe:duration-[350ms] motion-reduce:transition-none dark:border-slate-800/90 dark:bg-slate-950/95 md:bottom-8 md:left-8 md:right-auto md:w-[360px]"
+>
+  <div class="pointer-events-none absolute right-0 top-0 -mr-12 -mt-12 h-28 w-28 rounded-full bg-gradient-to-tr from-sky-400/10 to-indigo-500/15 blur-2xl"></div>
+  <div class="pointer-events-none absolute bottom-0 left-0 -ml-12 -mb-12 h-24 w-24 rounded-full bg-gradient-to-tr from-indigo-500/5 to-purple-500/10 blur-2xl"></div>
+
+  <button
+    id="ebook-floating-close"
+    type="button"
+    aria-label="Dismiss eBook Recommendation"
+    class="absolute right-2.5 top-2.5 z-10 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-slate-900 dark:hover:text-slate-200"
+  >
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+    </svg>
+  </button>
+
+  <div class="relative flex items-center space-x-3.5">
+    <div class="relative h-[80px] w-[60px] flex-shrink-0 overflow-hidden rounded-md border border-slate-200/30 shadow-md transition-all duration-500 dark:border-black/20 md:h-[90px] md:w-[68px]">
+      <img
+        src="/static/images/ebook/the-future-proof-frontend-dev/front-page-cover.webp"
+        alt="The Future-Proof Frontend Developer eBook Cover"
+        width="136"
+        height="180"
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent"></div>
+    </div>
+
+    <div class="min-w-0 flex-1 pr-6">
+      <div class="space-y-0.5">
+        <h3 class="truncate text-xs font-extrabold leading-tight text-slate-950 dark:text-white md:text-sm">
+          The Future-Proof Frontend Developer
+        </h3>
+        <p class="truncate text-[10px] font-bold leading-none text-slate-500 dark:text-slate-400 md:text-xs">
+          Build the Skills AI Can't Replace
+        </p>
+      </div>
+
+      <div class="mt-2.5 flex items-center justify-between gap-3">
+        <div class="flex flex-col">
+          <span class="mb-0.5 text-[8px] font-extrabold uppercase tracking-widest leading-none text-slate-400 dark:text-slate-500">
+            PDF Ebook
+          </span>
+          <div class="flex h-4 items-baseline">
+            <span class="text-xs font-black text-slate-800 dark:text-slate-200">
+              <span id="ebook-floating-price">$9.99</span>
+              <span id="ebook-floating-orig" class="ml-1 text-[9px] font-normal text-slate-400 line-through">
+                $19.99
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <a
+          id="ebook-floating-link"
+          href="/ebook"
+          class="inline-flex transform items-center justify-center rounded-lg bg-gradient-to-r from-primary-600 to-indigo-600 px-3 py-1.5 text-[10px] font-extrabold text-white shadow-sm transition-all duration-300 hover:from-primary-500 hover:to-indigo-500 hover:shadow-primary-500/10 focus:outline-none focus:ring-2 focus:ring-primary-500 active:scale-[0.97] md:text-xs"
+        >
+          Explore eBook &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    function initFloatingCTA() {
+      if (window.__ebookCtaAbort) {
+        window.__ebookCtaAbort.abort();
+      }
+      const controller = new AbortController();
+      window.__ebookCtaAbort = controller;
+      const { signal } = controller;
+
+      const el = document.getElementById('ebook-floating-cta');
+      const closeBtn = document.getElementById('ebook-floating-close');
+      const priceEl = document.getElementById('ebook-floating-price');
+      const origEl = document.getElementById('ebook-floating-orig');
+      const linkEl = document.getElementById('ebook-floating-link');
+      if (!el || !closeBtn) return;
+
+      let dismissed = false;
+      let visible = false;
+
+      function applyGeo(isIndia) {
+        if (priceEl && origEl) {
+          priceEl.textContent = isIndia ? '₹299' : '$9.99';
+          origEl.textContent = isIndia ? '₹599' : '$19.99';
+        }
+        try {
+          if (localStorage.getItem('has_visited_ebook_landing') === 'true' && linkEl) {
+            linkEl.href = isIndia
+              ? 'https://dailydevpost.myinstamojo.com/product/the-future-proof-frontend-developer'
+              : 'https://dailydevpost.gumroad.com/l/the-future-proof-frontend-developer?wanted=true';
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.textContent = 'Get the Ebook';
+          }
+        } catch (e) {}
+      }
+
+      function checkGeo() {
+        try {
+          const cached = sessionStorage.getItem('ddp_is_india');
+          if (cached === '1' || cached === '0') {
+            applyGeo(cached === '1');
+            return;
+          }
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (tz && (tz.includes('Kolkata') || tz.includes('Calcutta') || tz.includes('Bombay') || tz.includes('Madras'))) {
+            sessionStorage.setItem('ddp_is_india', '1');
+            applyGeo(true);
+            return;
+          }
+        } catch (e) {}
+
+        fetch('https://ipapi.co/json/')
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((d) => {
+            const isIn = d.country_code === 'IN';
+            try { sessionStorage.setItem('ddp_is_india', isIn ? '1' : '0'); } catch (e) {}
+            applyGeo(isIn);
+          })
+          .catch(() => applyGeo(false));
+      }
+
+      function show() {
+        if (dismissed || visible) return;
+        visible = true;
+        el.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          el.classList.remove('pointer-events-none', 'translate-y-8', 'opacity-0');
+          el.classList.add('pointer-events-auto', 'translate-y-0', 'opacity-100');
+        });
+        window.dispatchEvent(new CustomEvent('ebook-cta-visible', { detail: true }));
+      }
+
+      function hide() {
+        dismissed = true;
+        visible = false;
+        el.classList.remove('pointer-events-auto', 'translate-y-0', 'opacity-100');
+        el.classList.add('pointer-events-none', 'translate-y-8', 'opacity-0');
+        window.dispatchEvent(new CustomEvent('ebook-cta-visible', { detail: false }));
+        setTimeout(() => {
+          if (dismissed) el.classList.add('hidden');
+        }, 350);
+      }
+
+      function onScroll() {
+        if (dismissed || visible) return;
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollable > 0 && window.scrollY / scrollable >= 0.3) {
+          show();
+        }
+      }
+
+      checkGeo();
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
+      closeBtn.addEventListener('click', hide, { signal });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && visible) hide();
+      }, { signal });
+      onScroll();
+    }
+
+    if (!window.__ebookCtaInit) {
+      window.__ebookCtaInit = true;
+      document.addEventListener('astro:page-load', initFloatingCTA);
+      document.addEventListener('astro:before-swap', () => {
+        if (window.__ebookCtaAbort) {
+          window.__ebookCtaAbort.abort();
+          window.__ebookCtaAbort = null;
+        }
+        window.dispatchEvent(new CustomEvent('ebook-cta-visible', { detail: false }));
+      });
+    }
+  })();
+</script>

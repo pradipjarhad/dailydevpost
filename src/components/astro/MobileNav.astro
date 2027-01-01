@@ -53,21 +53,32 @@ import headerNavLinks from '../../../data/headerNavLinks'
 
 <script is:inline>
   (function () {
-    const openBtn = document.getElementById('mobile-nav-open');
-    const closeBtn = document.getElementById('mobile-nav-close');
-    const drawer = document.getElementById('mobile-nav-drawer');
-    if (!openBtn || !closeBtn || !drawer) return;
+    function bindMobileNav() {
+      const openBtn = document.getElementById('mobile-nav-open');
+      const closeBtn = document.getElementById('mobile-nav-close');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (!openBtn || !closeBtn || !drawer || openBtn.dataset.bound) return;
+      openBtn.dataset.bound = '1';
 
-    function toggle(show) {
-      drawer.classList.toggle('translate-x-0', show);
-      drawer.classList.toggle('translate-x-full', !show);
-      document.body.style.overflow = show ? 'hidden' : 'auto';
+      function toggle(show) {
+        drawer.classList.toggle('translate-x-0', show);
+        drawer.classList.toggle('translate-x-full', !show);
+        document.body.style.overflow = show ? 'hidden' : '';
+      }
+
+      openBtn.addEventListener('click', () => toggle(true));
+      closeBtn.addEventListener('click', () => toggle(false));
+      drawer.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => toggle(false));
+      });
     }
 
-    openBtn.addEventListener('click', () => toggle(true));
-    closeBtn.addEventListener('click', () => toggle(false));
-    drawer.querySelectorAll('.mobile-nav-link').forEach((link) => {
-      link.addEventListener('click', () => toggle(false));
-    });
+    if (!window.__mobileNavInit) {
+      window.__mobileNavInit = true;
+      document.addEventListener('astro:page-load', bindMobileNav);
+      document.addEventListener('astro:before-swap', () => {
+        document.body.style.overflow = '';
+      });
+    }
   })();
 </script>
