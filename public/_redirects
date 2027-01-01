@@ -1,0 +1,46 @@
+/book /ebook 301
+/refund-policy /ebook 301
+/categories /topics 301
+/blog/page/1 /blog 301
+/topics/:topic/page/1 /topics/:topic 301
+
+# Explicit legacy redirects
+/blog/dev-diary/one-frontend-mistake-i-made-earlier-in-my-career-that-shaped-me /blog/one-frontend-mistake-i-made-earlier-in-my-career-that-shaped-me 301
+/blog/build-in-public/one-react-habit-i-want-to-improve-next-week /blog/one-react-habit-i-want-to-improve-next-week 301
+/blog/build-in-public/one-frontend-mistake-i-made-earlier-in-my-career-that-shaped-me /blog/one-frontend-mistake-i-made-earlier-in-my-career-that-shaped-me 301
+/blog/build-in-public/a-bug-caused-by-a-wrong-assumption-i-made /blog/a-bug-caused-by-a-wrong-assumption-i-made 301
+/blog/build-in-public/a-bug-i-recently-faced-and-how-i-actually-tracked-it-down /blog/a-bug-i-recently-faced-and-how-i-actually-tracked-it-down 301
+/blog/frontend-engineering/what-are-css-container-queries-and-why-are-they-replacing-media-queries /blog/what-are-css-container-queries-and-why-are-they-replacing-media-queries 301
+/blog/how-i-learned-to-read-error-messages-better /blog/how-to-read-react-stack-trace 301
+/blog/dev-diary/what-debugging-taught-me-about-my-thinking-process /blog/what-debugging-taught-me-about-my-thinking-process 301
+/blog/dev-diary/how-i-really-learn-react-concepts /blog/how-i-really-learn-react-concepts 301
+/blog/dev-diary/a-bug-caused-by-a-wrong-assumption-i-made /blog/a-bug-caused-by-a-wrong-assumption-i-made 301
+/blog/dev-diary/why-i-decided-to-learn-in-public-now /blog/why-i-decided-to-learn-in-public-now 301
+/blog/build-in-public/one-mistake-i-made-with-useEffect-and-how-i-think-about-it-now /blog/one-mistake-i-made-with-useeffect-and-how-i-think-about-it-now 301
+/blog/one-mistake-i-made-with-useEffect-and-how-i-think-about-it-now /blog/one-mistake-i-made-with-useeffect-and-how-i-think-about-it-now 301
+
+# Category wildcard redirects (Cloudflare edge)
+/blog/ai-for-developers/:slug /blog/:slug 301
+/blog/backend-engineering/:slug /blog/:slug 301
+/blog/build-in-public/:slug /blog/:slug 301
+/blog/career-and-growth/:slug /blog/:slug 301
+/blog/debugging-and-fixes/:slug /blog/:slug 301
+/blog/dev-diary/:slug /blog/:slug 301
+/blog/frontend-engineering/:slug /blog/:slug 301
+/blog/javascript-deep-dives/:slug /blog/:slug 301
+/blog/performance-optimization/:slug /blog/:slug 301
+/blog/tooling-and-dx/:slug /blog/:slug 301
+
+/blog/ai-for-developers /topics/ai-for-developers 301
+/blog/backend-engineering /topics/backend-engineering 301
+/blog/build-in-public /topics/build-in-public 301
+/blog/career-and-growth /topics/career-and-growth 301
+/blog/debugging-and-fixes /topics/debugging-and-fixes 301
+/blog/dev-diary /topics/dev-diary 301
+/blog/frontend-engineering /topics/frontend-engineering 301
+/blog/javascript-deep-dives /topics/javascript-deep-dives 301
+/blog/performance-optimization /topics/performance-optimization 301
+/blog/tooling-and-dx /topics/tooling-and-dx 301
+
+/blog/category/:category /topics/:category 301
+/blog/category/:category/page/:page /topics/:category/page/:page 301

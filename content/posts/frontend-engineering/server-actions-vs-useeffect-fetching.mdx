@@ -1,5 +1,7 @@
 ---
 title: "Beyond useEffect: Why I'm Moving Data Fetching to the Server"
+seoTitle: "Server Actions vs useEffect Fetching in Modern React"
+seoDescription: "Move React data fetching and mutations from useEffect waterfalls to Server Actions for faster loads and cleaner code."
 date: 2026-02-19
 lastmod: 2026-06-07
 slug: "server-actions-vs-useeffect-fetching"
@@ -40,7 +42,7 @@ sequenceDiagram
     Note over B: UI Updates Instantly
 ```
 
-### The Problem: The "useEffect" Waterfall
+## The Problem: The "useEffect" Waterfall
 
 When you use `useEffect` for data fetching, you aren't just "fetching data." You are creating a "Waterfall of Doom." 
 
@@ -54,7 +56,7 @@ Think about the execution steps:
 
 By the time the user sees anything useful, they might have waited 2-3 seconds on a 4G connection. This is the primary driver of poor [Interaction to Next Paint (INP)](/blog/v8-garbage-collector-react-performance) and a terrible lighthouse score. Even worse, you have to manually handle every edge case: What if the component unmounts? What if the user submits the form twice? What if the network drops?
 
-### The Solution: React Server Components (RSC) for Reads
+## The Solution: React Server Components (RSC) for Reads
 
 Before we talk about mutations, we have to talk about how we read data. If you just need to display data, you should rarely need `useEffect` anymore. Instead, you can use an `async` Server Component.
 
@@ -77,7 +79,7 @@ async function UserProfile({ id }: { id: string }) {
 
 This is a game-changer because the data is fetched **before** the code even touches the browser. The browser receives the finished HTML for the `UserProfile`. There is no waterfall, no loading skeletons (unless you explicitly use `<Suspense />`), and **zero client-side JS** for this operation. This is how we keep the [V8 engine quiet](/blog/v8-garbage-collector-react-performance).
 
-### The Deep Dive: React Server Actions for Mutations
+## The Deep Dive: React Server Actions for Mutations
 
 But what about mutations—submitting forms, liking posts, or updating profiles? This is where client-side state and effects often get messy. 
 
@@ -137,7 +139,7 @@ If you are looking to migrate away from client-side effects, here is the path I 
 3.  **Phase 3: Implement Revalidation**: Instead of manually updating a local state (like a Redux store) after a mutation, use `revalidatePath` or `revalidateTag`. Let React do the "Sync" work for you.
 4.  **Phase 4: Add Optimistic UI**: Once your actions are stable, add `useOptimistic` to your high-frequency interactions (likes, comments, toggles).
 
-### When Does "useEffect" Still Make Sense?
+## When Does "useEffect" Still Make Sense?
 
 There are still times when `useEffect` makes perfect sense. I still use it for client-only side effects:
 -   Initializing a [WebGPU canvas](/blog/webgpu-vs-webgl-performance-guide).
@@ -151,7 +153,7 @@ The trend of putting all state and logic in the client was a useful experiment. 
 
 Stop fighting the browser's limitations with `useEffect`. Start leveraging the server. Your code will be simpler, and your users will finally experience what "instant" actually feels like.
 
-### Deep Dive: Error Handling in the Server Actions Era
+## Deep Dive: Error Handling in the Server Actions Era
 
 A common question is: "How do I handle errors when mutations run on the server?"
 
@@ -181,7 +183,7 @@ Here is a quick cheat sheet for when to use what:
 | **Real-time** | SWR / React Query | Background Sync |
 | **Internal Routing** | [Type-Safe Manifests](/blog/advanced-typescript-resumability-guide) | Build-time Safety |
 
-### The "Hydration Gap" and Resumability
+## The "Hydration Gap" and Resumability
 
 As I discussed in [Advanced TypeScript](/blog/advanced-typescript-resumability-guide), the goal of modern architecture is to eliminate the "Hydration Gap." This is the period where the user sees the page but can't interact with it because the JavaScript is still loading.
 

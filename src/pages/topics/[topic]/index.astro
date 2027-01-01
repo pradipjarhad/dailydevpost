@@ -1,0 +1,70 @@
+---
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import ListLayoutWithCategories from '../../../layouts/ListLayoutWithCategories.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import siteMetadata from '../../../lib/siteMetadata'
+import topicMeta from '../../../../data/topicMeta'
+import { getCategoryCounts, getPostCategory, getPublishedPosts, type PostEntry } from '../../../lib/posts'
+import { buildTopicCollectionGraph } from '../../../lib/schema'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts()
+  const categoryCounts = getCategoryCounts(posts)
+
+  return Object.keys(categoryCounts)
+    .filter((topic) => Boolean(topicMeta[topic]))
+    .map((topic) => {
+      const topicPosts = posts.filter((p) => getPostCategory(p) === topic)
+      return {
+        params: { topic },
+        props: {
+          topic,
+          topicPosts,
+          allPublishedPosts: posts,
+        },
+      }
+    })
+}
+
+interface Props {
+  topic: string
+  topicPosts: PostEntry[]
+  allPublishedPosts: PostEntry[]
+}
+
+const { topic, topicPosts, allPublishedPosts } = Astro.props
+const meta = topicMeta[topic]
+const postsPerPage = siteMetadata.postsPerPage || 6
+const initialDisplayPosts = topicPosts.slice(0, postsPerPage)
+const pagination = {
+  currentPage: 1,
+  totalPages: Math.ceil(topicPosts.length / postsPerPage),
+}
+const topicGraph = buildTopicCollectionGraph(topic, meta.title, meta.description)
+const nextUrl =
+  pagination.totalPages > 1 ? `${siteMetadata.siteUrl}/topics/${topic}/page/2` : undefined
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  canonical={`${siteMetadata.siteUrl}/topics/${topic}`}
+  nextUrl={nextUrl}
+  jsonLd={topicGraph}
+>
+  <Breadcrumbs />
+  <div class="prose mb-8 max-w-none text-gray-600 dark:prose-invert dark:text-gray-300">
+    <p>{meta.detail}</p>
+    <p>
+      This topic collects <strong>{topicPosts.length} article{topicPosts.length === 1 ? '' : 's'}</strong> that explain the core ideas, patterns, and decisions behind {meta.title.toLowerCase()}.
+      Use this page as your reference for practical engineering insights, performance trade-offs, and scalable full-stack design.
+    </p>
+  </div>
+  <ListLayoutWithCategories
+    posts={initialDisplayPosts}
+    allPublishedPosts={allPublishedPosts}
+    pagination={pagination}
+    title="All Posts"
+  />
+</BaseLayout>

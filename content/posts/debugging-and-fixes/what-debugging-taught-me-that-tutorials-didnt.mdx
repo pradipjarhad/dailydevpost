@@ -133,6 +133,7 @@ graph TD
 This is very similar to the time I got caught in rendering loops when building nested comments, which I documented in my guide on [how I tracked down rendering loops](/blog/a-bug-i-recently-faced-and-how-i-actually-tracked-it-down).
 
 Here are the best ways to debug React applications:
+
 * **Leverage the React Developer Tools:** Use the Components tab to inspect the current state and props of any component in your rendering tree. Use the Profiler tab to record render cycles and find why a component is rendering twice.
 * **Trace Render Triggers:** If a component is re-rendering too often, use the `why-did-you-render` library or place a simple `console.count("X")` inside the component body to see if it is rendering unnecessarily.
 * **Understand the `useEffect` Lifecycle:** Many React bugs stem from synchronization issues. Remember that `useEffect` runs *after* render. If you modify state inside `useEffect` without a proper dependency list, you risk creating infinite rendering loops.

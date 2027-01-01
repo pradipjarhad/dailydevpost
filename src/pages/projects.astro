@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro'
+import projectsData from '../../data/projectsData'
+import { buildWebPageGraph } from '../lib/schema'
+
+const description =
+  'Explore DailyDevPost projects, open-source engineering tools, the Future-Proof Frontend Developer eBook, and weekly builder dispatches.'
+const projectsGraph = buildWebPageGraph({
+  path: '/projects',
+  name: 'Projects',
+  description,
+  pageType: 'CollectionPage',
+})
+---
+
+<BaseLayout title="Projects" description={description} jsonLd={projectsGraph}>
+  <Breadcrumbs />
+  <div class="divide-y divide-gray-200 dark:divide-gray-700">
+    <div class="space-y-2 pb-8 pt-6 md:space-y-5">
+      <h1 class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+        Projects
+      </h1>
+      <p class="text-lg leading-7 text-gray-500 dark:text-gray-400">
+        Showcase of my side projects.
+      </p>
+    </div>
+    <div class="container py-12">
+      <div class="-m-4 flex flex-wrap">
+        {projectsData.map((d) => (
+          <div class="md max-w-[544px] p-4 md:w-1/2">
+            <div class={`${d.imgSrc ? 'h-full' : ''} overflow-hidden rounded-md border-2 border-gray-200 border-opacity-60 dark:border-gray-700`}>
+              {d.imgSrc && (
+                d.href ? (
+                  <a href={d.href} aria-label={`Link to ${d.title}`}>
+                    <img
+                      alt={d.title}
+                      src={d.imgSrc}
+                      class="object-cover object-center md:h-36 lg:h-48"
+                      width="544"
+                      height="306"
+                    />
+                  </a>
+                ) : (
+                  <img
+                    alt={d.title}
+                    src={d.imgSrc}
+                    class="object-cover object-center md:h-36 lg:h-48"
+                    width="544"
+                    height="306"
+                  />
+                )
+              )}
+              <div class="p-6">
+                <h2 class="mb-3 text-2xl font-bold leading-8 tracking-tight">
+                  {d.href ? (
+                    <a href={d.href} aria-label={`Link to ${d.title}`}>
+                      {d.title}
+                    </a>
+                  ) : (
+                    d.title
+                  )}
+                </h2>
+                <p class="prose mb-3 max-w-none text-gray-500 dark:text-gray-400">{d.description}</p>
+                {d.href && (
+                  <a
+                    href={d.href}
+                    class="text-base font-medium leading-6 text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+                    aria-label={`Link to ${d.title}`}
+                  >
+                    Learn more &rarr;
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

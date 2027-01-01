@@ -1,0 +1,93 @@
+---
+import siteMetadata from '../../lib/siteMetadata'
+import headerNavLinks from '../../../data/headerNavLinks'
+import ThemeSwitch from './ThemeSwitch.astro'
+import MobileNav from './MobileNav.astro'
+---
+
+<header class="relative z-50 flex items-center justify-between pb-4 pt-10">
+  <div>
+    <a href="/">
+      <div class="flex items-center space-x-2">
+        <img
+          src="/static/images/logo.png"
+          alt={`${siteMetadata.headerTitle} logo`}
+          width="100"
+          height="100"
+          class="h-8 w-8 object-contain min-[375px]:h-12 min-[375px]:w-12 sm:h-14 sm:w-14"
+        />
+        <div class="whitespace-nowrap text-base font-bold leading-tight min-[375px]:text-xl sm:text-2xl lg:text-3xl">
+          {siteMetadata.headerTitle}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-6">
+    {headerNavLinks
+      .filter((link) => link.href !== '/')
+      .map((link) => (
+        <a
+          href={link.href}
+          class="hidden font-medium text-gray-900 transition-colors hover:text-primary-500 dark:text-gray-100 dark:hover:text-primary-400 lg:block"
+        >
+          {link.title}
+        </a>
+      ))}
+
+    <button id="header-search-btn" type="button" aria-label="Search">
+      <div class="hidden cursor-pointer items-center space-x-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 lg:flex lg:w-64">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="h-4 w-4 text-gray-500 dark:text-gray-400"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+          />
+        </svg>
+        <span class="flex-1 text-left text-sm text-gray-400 dark:text-gray-500">
+          Search...
+        </span>
+        <span class="flex items-center space-x-0.5 text-[10px] font-medium text-gray-400 dark:text-gray-500">
+          <kbd class="font-sans">⌘</kbd>
+          <kbd class="font-sans">K</kbd>
+        </span>
+      </div>
+      <div class="flex items-center justify-center p-2 lg:hidden">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="h-6 w-6 text-gray-900 dark:text-gray-100"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+          />
+        </svg>
+      </div>
+    </button>
+
+    <ThemeSwitch />
+    <MobileNav />
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('header-search-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('open-kbar'));
+    });
+  })();
+</script>

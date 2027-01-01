@@ -1,0 +1,80 @@
+---
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../../../layouts/BaseLayout.astro'
+import ListLayoutWithCategories from '../../../../layouts/ListLayoutWithCategories.astro'
+import Breadcrumbs from '../../../../components/astro/Breadcrumbs.astro'
+import siteMetadata from '../../../../lib/siteMetadata'
+import topicMeta from '../../../../../data/topicMeta'
+import { getCategoryCounts, getPostCategory, getPublishedPosts, type PostEntry } from '../../../../lib/posts'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts()
+  const categoryCounts = getCategoryCounts(posts)
+  const postsPerPage = siteMetadata.postsPerPage || 6
+  const paths: {
+    params: { topic: string; page: string }
+    props: {
+      topic: string
+      pagePosts: PostEntry[]
+      allPublishedPosts: PostEntry[]
+      currentPage: number
+      totalPages: number
+    }
+  }[] = []
+
+  for (const topic of Object.keys(categoryCounts)) {
+    if (!topicMeta[topic]) continue
+    const topicPosts = posts.filter((p) => getPostCategory(p) === topic)
+    const totalPages = Math.ceil(topicPosts.length / postsPerPage)
+    for (let i = 2; i <= totalPages; i++) {
+      paths.push({
+        params: { topic, page: String(i) },
+        props: {
+          topic,
+          pagePosts: topicPosts.slice(postsPerPage * (i - 1), postsPerPage * i),
+          allPublishedPosts: posts,
+          currentPage: i,
+          totalPages,
+        },
+      })
+    }
+  }
+
+  return paths
+}
+
+interface Props {
+  topic: string
+  pagePosts: PostEntry[]
+  allPublishedPosts: PostEntry[]
+  currentPage: number
+  totalPages: number
+}
+
+const { topic, pagePosts, allPublishedPosts, currentPage, totalPages } = Astro.props
+const meta = topicMeta[topic]
+const prevUrl =
+  currentPage === 2
+    ? `${siteMetadata.siteUrl}/topics/${topic}`
+    : `${siteMetadata.siteUrl}/topics/${topic}/page/${currentPage - 1}`
+const nextUrl =
+  currentPage < totalPages
+    ? `${siteMetadata.siteUrl}/topics/${topic}/page/${currentPage + 1}`
+    : undefined
+---
+
+<BaseLayout
+  title={`${meta.title} - Page ${currentPage}`}
+  description={`Page ${currentPage} of ${totalPages} for ${meta.title}: ${meta.description}`}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
+  robots="noindex, follow"
+>
+  <Breadcrumbs />
+  <ListLayoutWithCategories
+    posts={pagePosts}
+    allPublishedPosts={allPublishedPosts}
+    pagination={{ currentPage, totalPages }}
+    title="All Posts"
+  />
+</BaseLayout>

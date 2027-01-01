@@ -1,0 +1,104 @@
+---
+import { getCollection, render } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import 'katex/dist/katex.css'
+import '../../styles/prism.css'
+
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import PostLayout from '../../layouts/PostLayout.astro'
+import PostSimple from '../../layouts/PostSimple.astro'
+import PostBanner from '../../layouts/PostBanner.astro'
+import EbookFloatingCTA from '../../components/react/EbookFloatingCTA'
+import { mdxComponents } from '../../components/mdx'
+import siteMetadata from '../../lib/siteMetadata'
+import {
+  getPostPath,
+  getPostSlug,
+  getPublishedPosts,
+  getRelatedPosts,
+  getTagCounts,
+  type AuthorEntry,
+  type PostEntry,
+} from '../../lib/posts'
+import { buildArticleGraph } from '../../lib/schema'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts()
+  return posts.map((post, index) => ({
+    params: { slug: getPostSlug(post) },
+    props: {
+      post,
+      allPosts: posts,
+      next:
+        index > 0
+          ? { path: getPostPath(posts[index - 1]), title: posts[index - 1].data.title }
+          : undefined,
+      prev:
+        index < posts.length - 1
+          ? { path: getPostPath(posts[index + 1]), title: posts[index + 1].data.title }
+          : undefined,
+    },
+  }))
+}
+
+interface Props {
+  post: PostEntry
+  allPosts: PostEntry[]
+  next?: { path: string; title: string }
+  prev?: { path: string; title: string }
+}
+
+const { post, allPosts, next, prev } = Astro.props
+const slug = getPostSlug(post)
+
+const allAuthors = await getCollection('authors')
+const authorIds = post.data.authors || ['default']
+const authorDetails: AuthorEntry[] = authorIds
+  .map((id) => allAuthors.find((a) => a.id.replace(/\.mdx?$/, '') === id))
+  .filter((a): a is AuthorEntry => Boolean(a))
+
+const { Content, headings } = await render(post)
+const relatedPosts = getRelatedPosts(post, allPosts, 2)
+const tagCounts = getTagCounts(allPosts)
+const articleGraph = buildArticleGraph(post, authorDetails)
+
+const ogImage =
+  post.data.thumbnail ||
+  (Array.isArray(post.data.images) ? post.data.images[0] : post.data.images) ||
+  siteMetadata.socialBanner
+
+const layouts = {
+  PostLayout,
+  PostSimple,
+  PostBanner,
+}
+const layoutName = (post.data.layout as keyof typeof layouts) || 'PostLayout'
+const Layout = layouts[layoutName] || PostLayout
+---
+
+<BaseLayout
+  title={post.data.seoTitle || post.data.title}
+  description={post.data.seoDescription || post.data.summary}
+  keywords={post.data.tags}
+  image={ogImage}
+  imageAlt={post.data.thumbnailAlt || post.data.title}
+  canonical={`${siteMetadata.siteUrl}/blog/${slug}`}
+  type="article"
+  publishedTime={post.data.date.toISOString()}
+  modifiedTime={(post.data.lastmod || post.data.date).toISOString()}
+  authors={authorDetails.map((a) => a.data.name)}
+  jsonLd={articleGraph}
+>
+  <Layout
+    post={post}
+    authorDetails={authorDetails}
+    relatedPosts={relatedPosts}
+    tagCounts={tagCounts}
+    headings={headings}
+    next={next}
+    prev={prev}
+  >
+    <Content components={mdxComponents} />
+  </Layout>
+  <EbookFloatingCTA client:idle />
+</BaseLayout>

@@ -1,0 +1,101 @@
+---
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import ListLayoutWithTags from '../../../layouts/ListLayoutWithTags.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import siteMetadata from '../../../lib/siteMetadata'
+import { formatCategoryTitle } from '../../../../utils/formatCategoryTitle'
+import { getPublishedPosts, getTagCounts, slugify, type PostEntry } from '../../../lib/posts'
+import { buildTagCollectionGraph } from '../../../lib/schema'
+
+const tagMeta: Record<string, { title: string; description: string }> = {
+  'ai-for-developers': {
+    title: 'AI for Developers',
+    description:
+      'Practical AI workflows, prompt engineering, and developer tooling that help you build, automate, and ship smarter software without losing control.',
+  },
+  'web-performance-optimization': {
+    title: 'Web Performance Optimization',
+    description:
+      'Actionable advice for improving page speed, rendering experience, and frontend performance through real engineering trade-offs and modern metrics.',
+  },
+  'build-in-public': {
+    title: 'Build in Public',
+    description:
+      'Developer journaling and honest progress updates that turn everyday engineering work into clear lessons and long-term momentum.',
+  },
+  'modern-react': {
+    title: 'Modern React',
+    description:
+      'React patterns, hooks, and architecture guidance for building maintainable applications with the latest React best practices.',
+  },
+  'frontend-engineering': {
+    title: 'Frontend Engineering',
+    description:
+      'A systems-first look at architecture, toolchains, and UI delivery for frontend applications that need to scale and stay reliable.',
+  },
+  'developer-career-growth': {
+    title: 'Developer Career Growth',
+    description:
+      'Career frameworks, habits, and soft skills tailored for developers who want to grow with intention and avoid burnout.',
+  },
+  'software-architecture': {
+    title: 'Software Architecture',
+    description:
+      'High-level design and system thinking that helps you build better applications by choosing the right patterns and avoiding common pitfalls.',
+  },
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts()
+  const tagCounts = getTagCounts(posts)
+
+  // Thin tag pages (< 3 posts) are excluded so they return 404
+  return Object.keys(tagCounts)
+    .filter((tag) => tagCounts[tag] >= 3)
+    .map((tag) => {
+      const tagPosts = posts.filter((post) =>
+        (post.data.tags || []).some((t) => slugify(t) === tag)
+      )
+      return {
+        params: { tag },
+        props: {
+          tag,
+          tagPosts,
+          allPublishedPosts: posts,
+        },
+      }
+    })
+}
+
+interface Props {
+  tag: string
+  tagPosts: PostEntry[]
+  allPublishedPosts: PostEntry[]
+}
+
+const { tag, tagPosts, allPublishedPosts } = Astro.props
+const title = formatCategoryTitle(tag)
+const tagInfo = tagMeta[tag] || {
+  title,
+  description: `Browse ${tagPosts.length} articles tagged ${title} on ${siteMetadata.title}, including practical insights and examples.`,
+}
+const collectionGraph = buildTagCollectionGraph(tag, title)
+---
+
+<BaseLayout
+  title={`${title} Articles`}
+  description={tagInfo.description}
+  canonical={`${siteMetadata.siteUrl}/tags/${slugify(tag)}`}
+  rssUrl={`${siteMetadata.siteUrl}/tags/${slugify(tag)}/feed.xml`}
+  jsonLd={collectionGraph}
+>
+  <Breadcrumbs />
+  <div class="prose mb-8 max-w-none text-gray-600 dark:prose-invert dark:text-gray-300">
+    <p>{tagInfo.description}</p>
+    <p>
+      This tag currently includes <strong>{tagPosts.length} article{tagPosts.length === 1 ? '' : 's'}</strong> that focus on {title.toLowerCase()} and related developer practices.
+    </p>
+  </div>
+  <ListLayoutWithTags posts={tagPosts} allPublishedPosts={allPublishedPosts} title={title} />
+</BaseLayout>

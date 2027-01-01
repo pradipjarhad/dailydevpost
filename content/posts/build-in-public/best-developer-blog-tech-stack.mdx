@@ -1,5 +1,7 @@
 ---
 title: "Best Developer Blog Tech Stack in 2026: Next.js vs Astro vs Hugo"
+seoTitle: "Best Developer Blog Tech Stack: Next.js vs Astro vs Hugo"
+seoDescription: "Compare Next.js, Astro, Hugo, and WordPress for developer blogs, including DailyDevPost's real-world migration to Cloudflare."
 date: '2026-02-01'
 lastmod: 2026-06-14
 slug: "best-developer-blog-tech-stack"
@@ -102,6 +104,7 @@ For developers starting a blog from scratch in 2026, here are the modern content
 ## 7. Why I Migrated from Netlify to Cloudflare Pages
 
 DailyDevPost was originally deployed on Netlify. While Netlify’s developer experience is great, we migrated to **Cloudflare Pages** for several reasons:
+
 *   **Unlimited Free Bandwidth:** Netlify has a soft limit of 100GB/month on the free tier. Cloudflare Pages offers unlimited bandwidth, protecting us from surprise bills when posts go viral.
 *   **Global Edge Network:** Cloudflare caches static assets across their massive edge network, reducing latency globally.
 *   **Built-in Workers integration:** If we need to write dynamic edge logic, we can deploy Cloudflare Workers directly within the same project.
@@ -128,6 +131,7 @@ graph TD
 ## 9. Lessons Learned After Serving Real Traffic
 
 To give you an honest picture of how this scales, DailyDevPost currently serves **~10,000 page views per month** across **38 active articles**. Here is what we learned after moving to this setup:
+
 *   **Build times became noticeably faster:** Average build time for our entire static output sits at **~12 seconds** on Cloudflare Pages pipelines.
 *   **Lighthouse scores improved:** Score metrics sit at a consistent 98-100 because Cloudflare Edge serves static outputs over HTTP/3 without dynamic backend database delay.
 *   **Hosting costs were permanently eliminated:** We leverage Cloudflare's free tier with zero surprise bandwidth charges.

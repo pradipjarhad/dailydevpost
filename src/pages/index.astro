@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import EbookPromoCard from '../components/react/EbookPromoCard'
+import siteMetadata from '../lib/siteMetadata'
+import { editorialPillars } from '../../data/topicMeta'
+import { formatDate, getPostCategory, getPostSlug, getPublishedPosts } from '../lib/posts'
+import { buildHomeGraph } from '../lib/schema'
+
+const posts = await getPublishedPosts()
+const recentPosts = posts.slice(0, 4)
+const displayedSlugs = new Set(recentPosts.map((p) => getPostSlug(p)))
+
+const SPOTLIGHT_TOPICS = [
+  { id: 'ai-for-developers', title: 'AI Engineering & Workflows' },
+  { id: 'backend-engineering', title: 'Backend & .NET Engineering' },
+  { id: 'frontend-engineering', title: 'Full-Stack & Web Architecture' },
+  { id: 'performance-optimization', title: 'Performance Optimization' },
+  { id: 'debugging-and-fixes', title: 'Debugging & Fixes' },
+  { id: 'tooling-and-dx', title: 'Tested Tools & DX' },
+]
+const homeGraph = buildHomeGraph()
+---
+
+<BaseLayout jsonLd={homeGraph}>
+  {posts.length === 0 ? (
+    <div class="mt-8 text-center text-gray-500 dark:text-gray-400">No posts found.</div>
+  ) : (
+    <div class="mb-8 mt-4 flex flex-col gap-6 md:mt-6 md:gap-10">
+      <!-- Hero Section -->
+      <section class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div class="relative z-10 flex flex-col space-y-6 lg:col-span-7">
+          <div class="inline-flex w-fit items-center space-x-2 rounded-full border border-primary-500/25 bg-gradient-to-r from-primary-500/10 to-indigo-500/10 px-3.5 py-1.5 text-xs font-bold text-primary-600 shadow-sm dark:border-primary-500/10 dark:from-primary-500/20 dark:to-indigo-500/20 dark:text-primary-400">
+            <span>Full-Stack Engineering · .NET &amp; Web · AI</span>
+          </div>
+
+          <h1 class="text-4xl font-black leading-none tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
+            Full-Stack <br class="hidden sm:inline" />
+            <span class="bg-gradient-to-r from-primary-500 via-sky-500 to-indigo-500 bg-clip-text text-transparent">
+              Engineering for AI
+            </span>{' '}
+            <br class="hidden sm:inline" />
+            &amp; Web Systems
+          </h1>
+
+          <p class="max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+            Hands-on backend &amp; .NET architecture, modern frontend systems, AI engineering
+            workflows, and performance teardowns, built for engineers who ship.
+          </p>
+
+          <div class="flex flex-col items-center gap-4 pt-2 sm:flex-row">
+            <a
+              href="/blog"
+              class="inline-flex w-full transform items-center justify-center rounded-2xl bg-gradient-to-r from-primary-600 to-indigo-600 px-8 py-4 text-base font-extrabold text-white shadow-lg transition-all duration-300 hover:from-primary-500 hover:to-indigo-500 hover:shadow-primary-500/25 active:scale-98 dark:hover:shadow-primary-500/15 sm:w-auto"
+            >
+              Explore Articles
+            </a>
+            <a
+              href="/newsletter"
+              class="inline-flex w-full transform items-center justify-center rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-extrabold text-slate-700 shadow-sm transition-all duration-300 hover:bg-slate-50 hover:text-slate-900 active:scale-98 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white sm:w-auto"
+            >
+              Weekly Dispatch
+            </a>
+          </div>
+        </div>
+
+        <div class="w-full lg:col-span-5">
+          <EbookPromoCard client:load />
+        </div>
+      </section>
+
+      <!-- 5 Editorial Pillars Hub -->
+      <section class="border-t border-gray-100 pt-4 dark:border-gray-800/50 md:pt-6">
+        <div class="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+          <div>
+            <h2 class="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">
+              Editorial Pillars
+            </h2>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              Five focused knowledge hubs—no filler, no rewritten news.
+            </p>
+          </div>
+          <a
+            href="/topics"
+            class="flex items-center text-sm font-semibold text-primary-500 transition-colors hover:text-primary-600 dark:hover:text-primary-400"
+          >
+            All topics <span class="ml-1.5" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {editorialPillars.map((pillar) => {
+            const count = posts.filter((p) => pillar.categories.includes(getPostCategory(p))).length
+            return (
+              <a
+                href={pillar.href}
+                class="group flex flex-col justify-between rounded-2xl border border-gray-200/80 bg-gray-50/70 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-500/40 hover:bg-white hover:shadow-md dark:border-gray-800 dark:bg-gray-900/40 dark:hover:bg-gray-800/70"
+              >
+                <div>
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
+                    {pillar.badge}
+                  </span>
+                  <h3 class="mt-2 text-base font-bold text-gray-900 transition-colors group-hover:text-primary-500 dark:text-gray-100">
+                    {pillar.title}
+                  </h3>
+                  <p class="mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                    {pillar.summary}
+                  </p>
+                </div>
+                <div class="mt-4 flex items-center justify-between border-t border-gray-200/60 pt-3 text-xs font-semibold text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                  <span>{count} {count === 1 ? 'guide' : 'guides'}</span>
+                  <span class="text-primary-500 transition-transform group-hover:translate-x-0.5">&rarr;</span>
+                </div>
+              </a>
+            )
+          })}
+        </div>
+      </section>
+
+      <!-- Recent Articles Grid -->
+      {recentPosts.length > 0 && (
+        <section class="border-t border-gray-100 pt-4 dark:border-gray-800/50 md:pt-6">
+          <div class="mb-6 flex flex-col justify-between gap-3 sm:mb-8 sm:flex-row sm:items-baseline">
+            <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">
+              Latest Dispatches
+            </h2>
+            <a
+              href="/blog"
+              class="flex items-center text-base font-semibold text-primary-500 transition-colors hover:text-primary-600 dark:hover:text-primary-400"
+            >
+              View all articles <span class="ml-1.5" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+          <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+            {recentPosts.map((post, idx) => {
+              const slug = getPostSlug(post)
+              const category = getPostCategory(post)
+              return (
+                <article class="group relative flex flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-sm ring-1 ring-gray-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-primary-500/20 dark:bg-gray-800/40 dark:ring-gray-700/50 dark:hover:ring-primary-500/20">
+                  {post.data.thumbnail && (
+                    <a
+                      href={`/blog/${slug}`}
+                      class="relative block aspect-[3/2] overflow-hidden bg-gray-900"
+                    >
+                      <img
+                        src={post.data.thumbnail}
+                        alt={post.data.thumbnailAlt || post.data.title}
+                        class="h-full w-full transform object-cover transition-transform duration-700 group-hover:scale-105"
+                        width="600"
+                        height="400"
+                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                      <div class="pointer-events-none absolute inset-0 z-20 rounded-t-[1.5rem] ring-1 ring-inset ring-black/10 dark:ring-white/10"></div>
+                    </a>
+                  )}
+                  <div class="flex flex-1 flex-col p-6 sm:p-8">
+                    <div class="mb-4 flex items-center gap-x-3 text-sm font-medium">
+                      <time datetime={post.data.date.toISOString()} class="text-gray-500 dark:text-gray-400">
+                        {formatDate(post.data.date, siteMetadata.locale)}
+                      </time>
+                      <span class="text-gray-300 dark:text-gray-600">|</span>
+                      <a
+                        href={`/topics/${category}`}
+                        class="text-xs font-bold uppercase tracking-wider text-primary-500 transition-colors hover:text-primary-600 dark:hover:text-primary-400"
+                      >
+                        {category.replace(/-/g, ' ')}
+                      </a>
+                    </div>
+                    <h3 class="mb-3 text-xl font-bold leading-snug text-gray-900 transition-colors duration-200 group-hover:text-primary-500 dark:text-gray-100 sm:text-2xl">
+                      <a href={`/blog/${slug}`}>
+                        <span class="absolute inset-0"></span>
+                        {post.data.title}
+                      </a>
+                    </h3>
+                    <p class="mb-6 line-clamp-2 flex-1 text-base leading-relaxed text-gray-600 dark:text-gray-300">
+                      {post.data.summary}
+                    </p>
+                    <div class="mt-auto border-t border-gray-100 pt-4 dark:border-gray-700/50">
+                      <a
+                        href={`/blog/${slug}`}
+                        class="inline-flex items-center text-sm font-semibold text-primary-500 group-hover:text-primary-600 dark:hover:text-primary-400"
+                      >
+                        Read article{' '}
+                        <span class="ml-1.5 transition-transform group-hover:translate-x-1">&rarr;</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      <!-- Topic Clusters -->
+      <div class="flex flex-col gap-6 md:gap-8">
+        {SPOTLIGHT_TOPICS.map((topic) => {
+          const topicPosts = posts
+            .filter((p) => getPostCategory(p) === topic.id && !displayedSlugs.has(getPostSlug(p)))
+            .slice(0, 3)
+
+          if (topicPosts.length === 0) return null
+
+          return (
+            <section class="border-t border-gray-100 pt-4 dark:border-gray-800/50 md:pt-6">
+              <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <h2 class="flex items-center text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+                  <span class="mr-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary-500/10 dark:bg-primary-500/20">
+                    <svg class="h-6 w-6 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                  </span>
+                  {topic.title}
+                </h2>
+                <a
+                  href={`/topics/${topic.id}`}
+                  class="flex items-center text-sm font-semibold text-primary-500 transition-colors hover:text-primary-600 dark:hover:text-primary-400"
+                >
+                  More in {topic.title} <span class="ml-1.5" aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+                {topicPosts.map((post) => {
+                  const slug = getPostSlug(post)
+                  const cat = getPostCategory(post)
+                  return (
+                    <article class="group relative flex flex-col items-start justify-between rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-200/50 transition-all duration-300 hover:bg-white hover:shadow-lg hover:ring-primary-500/30 dark:bg-gray-800/30 dark:ring-gray-700/30 dark:hover:bg-gray-800/80 dark:hover:ring-primary-500/30">
+                      <div class="mb-4 flex w-full items-center gap-x-3 text-xs">
+                        <time datetime={post.data.date.toISOString()} class="font-medium text-gray-500 dark:text-gray-400">
+                          {formatDate(post.data.date, siteMetadata.locale)}
+                        </time>
+                        <span class="relative z-10 ml-auto rounded-full bg-white px-3 py-1 font-semibold text-gray-600 ring-1 ring-inset ring-gray-200 transition-colors group-hover:bg-primary-50 group-hover:text-primary-600 group-hover:ring-primary-500/20 dark:bg-gray-700/50 dark:text-gray-300 dark:ring-gray-700 dark:group-hover:bg-primary-900/20 dark:group-hover:text-primary-400">
+                          {cat.replace(/-/g, ' ')}
+                        </span>
+                      </div>
+                      <div class="group relative w-full flex-1">
+                        <h3 class="mb-3 line-clamp-2 text-lg font-bold leading-tight text-gray-900 transition-colors group-hover:text-primary-500 dark:text-gray-100">
+                          <a href={`/blog/${slug}`}>
+                            <span class="absolute inset-0"></span>
+                            {post.data.title}
+                          </a>
+                        </h3>
+                        <p class="line-clamp-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                          {post.data.summary}
+                        </p>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    </div>
+  )}
+</BaseLayout>

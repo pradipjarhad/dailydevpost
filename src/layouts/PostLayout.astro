@@ -1,0 +1,294 @@
+---
+import type { MarkdownHeading } from 'astro'
+import siteMetadata from '../lib/siteMetadata'
+import { formatCategoryTitle } from '../../utils/formatCategoryTitle'
+import {
+  getPostCategory,
+  getPostPath,
+  getPostSlug,
+  getReadingTime,
+  slugify,
+  type AuthorEntry,
+  type PostEntry,
+} from '../lib/posts'
+import SectionContainer from '../components/astro/SectionContainer.astro'
+import ReadingProgressBar from '../components/astro/ReadingProgressBar.astro'
+import ScrollTopAndComment from '../components/astro/ScrollTopAndComment.astro'
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro'
+import PageTitle from '../components/astro/PageTitle.astro'
+import SocialShare from '../components/astro/SocialShare.astro'
+import TableOfContents from '../components/astro/TableOfContents.astro'
+import FAQ from '../components/astro/FAQ.astro'
+import AuthorCard from '../components/astro/AuthorCard.astro'
+import Tag from '../components/astro/Tag.astro'
+import Comments from '../components/react/Comments'
+import PostEnhancements from '../components/astro/PostEnhancements.astro'
+
+export interface Props {
+  post: PostEntry
+  authorDetails: AuthorEntry[]
+  relatedPosts: PostEntry[]
+  tagCounts?: Record<string, number>
+  headings: MarkdownHeading[]
+  next?: { path: string; title: string }
+  prev?: { path: string; title: string }
+}
+
+const { post, authorDetails, relatedPosts, tagCounts, headings, next, prev } = Astro.props
+const slug = getPostSlug(post)
+const path = getPostPath(post)
+const category = getPostCategory(post)
+const rt = getReadingTime(post)
+const basePath = 'blog'
+
+const postDateTemplate: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+}
+
+const commentsConfig = siteMetadata.comments?.giscusConfig
+const commentsEnabled = Boolean(
+  siteMetadata.comments?.provider &&
+    (siteMetadata.comments as unknown as { enableFor?: string[] })?.enableFor?.includes('blog') &&
+    commentsConfig?.repo &&
+    commentsConfig?.repositoryId
+)
+
+const breadcrumbItems = [
+  { name: 'Home', path: '/' },
+  { name: formatCategoryTitle(basePath), path: `/${basePath}` },
+  ...(category ? [{ name: formatCategoryTitle(category), path: `/topics/${category}` }] : []),
+  { name: post.data.title, path: `/${path}`, isLast: true },
+]
+
+const editUrl = `${siteMetadata.siteRepo}/blob/main/${post.filePath || `content/posts/${post.id}`}`
+---
+
+<SectionContainer>
+  <ReadingProgressBar />
+  <ScrollTopAndComment commentsEnabled={commentsEnabled} />
+  <article class="relative">
+    <Breadcrumbs items={breadcrumbItems} />
+    <div class="lg:divide-y lg:divide-gray-200 lg:dark:divide-gray-700">
+      <header class="pt-6 lg:pb-10">
+        <div class="space-y-4 text-center">
+          <dl class="space-y-10">
+            <div>
+              <dt class="sr-only">Published on</dt>
+              <dd class="text-sm font-black uppercase tracking-[0.2em] text-primary-500">
+                <time datetime={post.data.date.toISOString()}>
+                  {post.data.date.toLocaleDateString(siteMetadata.locale, postDateTemplate)} &mdash; {rt.text}
+                </time>
+                {post.data.lastmod &&
+                  post.data.lastmod.toISOString().slice(0, 10) !==
+                    post.data.date.toISOString().slice(0, 10) && (
+                    <span class="mt-1 block text-xs font-semibold tracking-wider text-gray-500 dark:text-gray-400">
+                      Updated{' '}
+                      <time datetime={post.data.lastmod.toISOString()}>
+                        {post.data.lastmod.toLocaleDateString(siteMetadata.locale, postDateTemplate)}
+                      </time>
+                    </span>
+                  )}
+              </dd>
+            </div>
+          </dl>
+          <div>
+            <PageTitle>{post.data.title}</PageTitle>
+            {post.data.summary && (
+              <p class="summary mx-auto mt-4 max-w-3xl text-base leading-8 text-gray-600 dark:text-gray-300">
+                {post.data.summary}
+              </p>
+            )}
+            <SocialShare title={post.data.title} url={`${siteMetadata.siteUrl}/${path}`} />
+          </div>
+        </div>
+      </header>
+
+      <div class="grid-rows-[auto_1fr] divide-y divide-gray-200 pb-8 dark:divide-gray-700 lg:grid lg:grid-cols-5 lg:gap-x-10 lg:divide-y-0">
+        <dl class="pb-10 pt-6 lg:border-b lg:border-gray-200 lg:pt-11 lg:dark:border-gray-700">
+          <dt class="sr-only">Thumbnail</dt>
+          <dd>
+            {post.data.thumbnail && (
+              <div class="relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-gray-900">
+                <img
+                  src={post.data.thumbnail}
+                  alt={
+                    post.data.thumbnailAlt ||
+                    `Cover image for ${(post.data.tags || []).join(', ') || 'programming'} concepts for: ${post.data.title}`
+                  }
+                  width="1200"
+                  height="800"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            )}
+          </dd>
+        </dl>
+
+        <div class="divide-y divide-gray-200 dark:divide-gray-700 lg:col-span-3 lg:row-span-2 lg:pb-0">
+          {headings.length >= 2 && (
+            <div class="mb-10 block pt-6 lg:hidden">
+              <TableOfContents headings={headings} />
+            </div>
+          )}
+
+          <div class="prose max-w-none pb-8 pt-6 dark:prose-invert prose-headings:scroll-mt-20 prose-headings:font-black prose-p:leading-relaxed prose-p:text-gray-600 dark:prose-p:text-gray-300">
+            <slot />
+          </div>
+
+          <FAQ faqs={post.data.faqs} />
+
+          {relatedPosts.length > 0 && (
+            <div class="py-6 md:py-8">
+              <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">Related Articles</h2>
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {relatedPosts.map((rel) => {
+                  const relSlug = getPostSlug(rel)
+                  return (
+                    <div class="group relative">
+                      {rel.data.thumbnail && (
+                        <a
+                          href={`/blog/${relSlug}`}
+                          class="relative mb-3 block aspect-[3/2] w-full overflow-hidden rounded-lg"
+                        >
+                          <img
+                            src={rel.data.thumbnail}
+                            alt={`Illustration of ${(rel.data.tags || []).join(', ') || 'programming'} concepts for: ${rel.data.title}`}
+                            width="600"
+                            height="400"
+                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </a>
+                      )}
+                      <h3 class="text-lg font-semibold text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                        <a href={`/blog/${relSlug}`}>{rel.data.title}</a>
+                      </h3>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {authorDetails.length > 0 && (
+            <div class="border-t border-gray-200 py-8 dark:border-gray-800">
+              <h2 class="mb-6 text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400">
+                Published By
+              </h2>
+              <AuthorCard author={authorDetails[0]} />
+            </div>
+          )}
+
+          <div class="py-6">
+            <div class="relative overflow-hidden rounded-2xl bg-gray-50 p-6 text-base text-gray-700 ring-1 ring-gray-100 dark:bg-gray-800/60 dark:text-gray-300 dark:ring-gray-700/50 md:p-8">
+              <div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-6xl opacity-5">
+                📩
+              </div>
+              <p class="mb-3 text-base font-medium text-gray-900 dark:text-gray-100">
+                Want fewer bugs and faster builds?
+              </p>
+              <p class="mb-4 leading-7 text-gray-700 dark:text-gray-300">
+                Subscribe for weekly developer strategies, performance checklists, and AI workflows that help you ship better code.
+              </p>
+              <a
+                href="/newsletter"
+                class="inline-flex items-center rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-600"
+              >
+                Join the newsletter
+              </a>
+            </div>
+          </div>
+
+          <div class="py-4 text-sm text-gray-700 dark:text-gray-300">
+            <a href={editUrl} target="_blank" rel="noopener noreferrer">
+              View this article on GitHub
+            </a>
+          </div>
+
+          {commentsEnabled && slug && (
+            <div class="py-4 text-center text-gray-700 dark:text-gray-300" id="comment">
+              <Comments
+                client:visible
+                repo={commentsConfig.repo as `${string}/${string}`}
+                repositoryId={commentsConfig.repositoryId}
+                category={commentsConfig.category}
+                categoryId={commentsConfig.categoryId}
+                mapping={commentsConfig.mapping as 'pathname' | 'url' | 'title'}
+                reactions={commentsConfig.reactions}
+                metadata={commentsConfig.metadata}
+                lightTheme={commentsConfig.theme}
+                darkTheme={commentsConfig.darkTheme}
+                lang={commentsConfig.lang}
+              />
+            </div>
+          )}
+        </div>
+
+        <div class="hidden pt-10 lg:col-start-5 lg:row-span-2 lg:block">
+          {headings.length >= 2 && <TableOfContents headings={headings} />}
+        </div>
+
+        <footer class="self-start lg:sticky lg:top-8 lg:col-start-1 lg:row-start-2">
+          <div class="divide-gray-200 text-sm font-medium leading-5 dark:divide-gray-700 lg:divide-y">
+            {post.data.tags && post.data.tags.length > 0 && (
+              <div class="py-4 lg:py-8">
+                <h2 class="text-xs uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                  Tags
+                </h2>
+                <div class="block">
+                  {[...post.data.tags].sort().map((tag) => (
+                    <>
+                      <Tag text={tag} linked={(tagCounts?.[slugify(tag)] ?? 3) >= 3} />
+                      <br />
+                    </>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(next || prev) && (
+              <div class="flex justify-between py-4 lg:block lg:space-y-8 lg:py-8">
+                {prev && (
+                  <div>
+                    <h2 class="text-xs uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                      ⬅️ Previous Article
+                    </h2>
+                    <div class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                      <a href={`/${prev.path}`}>{prev.title}</a>
+                    </div>
+                  </div>
+                )}
+                {next && (
+                  <div>
+                    <h2 class="text-xs uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                      Next Article ➡️
+                    </h2>
+                    <div class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                      <a href={`/${next.path}`}>{next.title}</a>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <div class="pt-4 lg:pt-8">
+            <a
+              href={`/${basePath}`}
+              class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+              aria-label="Back to the blog"
+            >
+              &larr; Back to the blog
+            </a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+  <PostEnhancements />
+</SectionContainer>

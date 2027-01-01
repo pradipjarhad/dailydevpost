@@ -3,27 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "next dev",
-    "dev": "cross-env INIT_CWD=$PWD next dev",
-    "build": "next build && cross-env NODE_OPTIONS='--experimental-json-modules' node ./scripts/postbuild.mjs && opennextjs-cloudflare build --skipNextBuild --dangerouslyUseUnsupportedNextVersion",
-    "build:cf": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion",
-    "preview:cf": "pnpm build:cf && wrangler dev",
-    "deploy:cf": "pnpm build:cf && wrangler deploy",
-    "serve": "next start",
-    "analyze": "cross-env ANALYZE=true next build",
-    "lint": "next lint --fix --dir pages --dir app --dir components --dir lib --dir layouts --dir scripts",
-    "content": "pnpm exec concurrently \"contentlayer2 dev\" \"next dev\"",
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "pnpm build && wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "sync": "astro sync",
     "test": "jest --passWithNoTests"
   },
-  "pnpm": {
-    "overrides": {
-      "contentlayer2": "0.5.3"
-    }
-  },
   "dependencies": {
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/tailwind": "^6.0.2",
+    "@fontsource/inter": "^6.0.2",
     "@giscus/react": "^3.1.0",
     "@tailwindcss/forms": "^0.5.10",
     "@tailwindcss/typography": "^0.5.16",
+    "astro": "^5.18.2",
     "autoprefixer": "^10.4.20",
     "contentlayer2": "0.5.3",
     "github-slugger": "2.0.0",

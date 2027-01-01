@@ -1,0 +1,62 @@
+---
+import siteMetadata from '../../lib/siteMetadata'
+import SocialIcon from '../social-icons'
+
+const currentYear = new Date().getFullYear()
+---
+
+<footer class="mt-12 border-t border-gray-100 pb-10 dark:border-gray-800/50">
+  <div class="flex flex-col items-center pt-8">
+    <div class="mb-6 flex space-x-6">
+      <SocialIcon kind="mail" href={`mailto:${siteMetadata.email}`} size={6} />
+      <SocialIcon kind="github" href={siteMetadata.github} size={6} />
+      <SocialIcon kind="facebook" href={siteMetadata.facebook} size={6} />
+      <SocialIcon kind="youtube" href={siteMetadata.youtube} size={6} />
+      <SocialIcon kind="linkedin" href={siteMetadata.linkedin} size={6} />
+      <SocialIcon kind="twitter" href={siteMetadata.twitter} size={6} />
+      <SocialIcon kind="instagram" href={siteMetadata.instagram} size={6} />
+    </div>
+
+    <nav class="mb-8 flex flex-wrap justify-center gap-x-8 gap-y-4 text-sm font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+      <a href="/" class="transition-colors hover:text-primary-500">Home</a>
+      <a href="/ebook" class="transition-colors hover:text-primary-500">eBook</a>
+      <a href="/blog" class="transition-colors hover:text-primary-500">Archive</a>
+      <a href="/about" class="transition-colors hover:text-primary-500">Expertise</a>
+      <a href="/contact" class="transition-colors hover:text-primary-500">Connect</a>
+    </nav>
+
+    <div class="flex flex-col items-center space-y-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+      <div class="flex space-x-2">
+        <div>{`© 2025-${currentYear}`}</div>
+        <div> • </div>
+        <a href="/" class="transition-colors hover:text-primary-500">{siteMetadata.title}</a>
+      </div>
+      <div class="flex flex-wrap justify-center gap-x-4 gap-y-2">
+        <a
+          href="/ebook"
+          class="underline decoration-gray-200 underline-offset-4 transition-colors hover:text-gray-900 dark:decoration-gray-700 dark:hover:text-gray-100"
+        >
+          eBook
+        </a>
+        <a
+          href="/privacy-policy"
+          class="underline decoration-gray-200 underline-offset-4 transition-colors hover:text-gray-900 dark:decoration-gray-700 dark:hover:text-gray-100"
+        >
+          Privacy
+        </a>
+        <a
+          href="/terms-and-conditions"
+          class="underline decoration-gray-200 underline-offset-4 transition-colors hover:text-gray-900 dark:decoration-gray-700 dark:hover:text-gray-100"
+        >
+          Terms
+        </a>
+        <a
+          href="/sitemap.xml"
+          class="underline decoration-gray-200 underline-offset-4 transition-colors hover:text-gray-900 dark:decoration-gray-700 dark:hover:text-gray-100"
+        >
+          Sitemap
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

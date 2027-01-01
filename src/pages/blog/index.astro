@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ListLayoutWithCategories from '../../layouts/ListLayoutWithCategories.astro'
+import Breadcrumbs from '../../components/astro/Breadcrumbs.astro'
+import siteMetadata from '../../lib/siteMetadata'
+import { getPublishedPosts } from '../../lib/posts'
+import { buildBlogCollectionGraph } from '../../lib/schema'
+
+const posts = await getPublishedPosts()
+const postsPerPage = siteMetadata.postsPerPage || 6
+const initialDisplayPosts = posts.slice(0, postsPerPage)
+const pagination = {
+  currentPage: 1,
+  totalPages: Math.ceil(posts.length / postsPerPage),
+}
+
+const collectionGraph = buildBlogCollectionGraph()
+const nextUrl = pagination.totalPages > 1 ? `${siteMetadata.siteUrl}/blog/page/2` : undefined
+---
+
+<BaseLayout
+  title="Blog"
+  description="Browse all DailyDevPost engineering articles on .NET, React, Next.js, TypeScript, SQL performance, debugging, and AI-assisted development."
+  nextUrl={nextUrl}
+  jsonLd={collectionGraph}
+>
+  <Breadcrumbs />
+  <ListLayoutWithCategories
+    posts={initialDisplayPosts}
+    allPublishedPosts={posts}
+    pagination={pagination}
+    title="All Posts"
+  />
+</BaseLayout>

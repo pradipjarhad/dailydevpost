@@ -23,7 +23,7 @@ thumbnailAlt: "Detailed visual guide and illustration for Advanced TypeScript: B
 ---
 The biggest challenge in a resumable architecture is type safety. If your application "pauses" on the server and "resumes" in the browser, how do you ensure the types remain valid? 
 
-### Resumability and Serialization
+## Resumability and Serialization
 Resumability allows an application to "pause" its state on the server and "resume" execution in the browser without re-executing any logic or re-rendering components. It minimizes the hydration tax by serializing event listeners and application state directly into the HTML, making interactivity incredibly fast.
 
 ```mermaid
@@ -39,7 +39,7 @@ sequenceDiagram
     Note over B: No Hydration! (TTI ≈ LCP)
 ```
 
-### The Resumability Challenge: Typing the "Intermediate"
+## The Resumability Challenge: Typing the "Intermediate"
 
 In a traditional SPA, the application state is a big object in memory. In a **Resumable** application (like those built with Qwik or modern RSC patterns), the state is serialized into the HTML. 
 
@@ -51,7 +51,7 @@ We can solve this with a "Plain Data Partition" pattern. We use TypeScript to st
 
 This ensures that when our [Server Action](/blog/server-actions-vs-useeffect-fetching) returns data, we don't accidentally expect a method to exist on a serialized object.
 
-### Advanced Pattern: Branded Types for Domain Integrity
+## Advanced Pattern: Branded Types for Domain Integrity
 
 One of the biggest sources of bugs in large-scale apps is "ID Confusion." You have a `UserId` (string) and a `PostId` (string). They are both strings. TypeScript, by default, will let you pass a `PostId` into a function that expects a `UserId`.
 
@@ -71,7 +71,7 @@ const myPostId = "post_123" as PostId;
 
 This adds zero runtime overhead but creates a level of domain integrity that makes it almost impossible to ship data-mixing bugs. Branded Types are an excellent line of defense in a complex business domain.
 
-### The Domain Integrity Tier List
+## The Domain Integrity Tier List
 
 | Pattern | Type Safety | Runtime Overhead | Developer Experience |
 | :--- | :--- | :--- | :--- |
@@ -79,7 +79,7 @@ This adds zero runtime overhead but creates a level of domain integrity that mak
 | **Zod Schemas** | High | Low (Validation) | Medium |
 | **Branded Types** | **Maximum** | **Zero** | High |
 
-### Template Literal Types: The "Type-Safe API" Revolution
+## Template Literal Types: The "Type-Safe API" Revolution
 
 Template Literal Types allow us to model strings with high precision. 
 
@@ -100,7 +100,7 @@ setTextColor("text-red-500"); // ✅
 
 This is particularly powerful for [Edge vs. Origin](/blog/edge-vs-origin-business-logic-cdn) architectures. We can type-safe our API routes so that a change in the server's directory structure immediately breaks the client's build.
 
-### The "Serializability Enforcement" Pattern
+## The "Serializability Enforcement" Pattern
 
 When we use [Server Actions](/blog/server-actions-vs-useeffect-fetching), we often pass data back and forth. But what happens if we accidentally pass a `Function` or a `Circular Reference`? The app crashes at runtime.
 
@@ -119,7 +119,7 @@ function serverAction<T extends Serializable>(data: T) {
 
 This "Strict Serialization" is the foundation of our stability. It ensures that our ["Server-First"](/blog/frontend-development-roadmap-2026) move is grounded in technical soundness.
 
-### Schema-First Design: Zod-to-TypeScript
+## Schema-First Design: Zod-to-TypeScript
 
 We don't need to write interfaces and validation separately; the schema can be the source of truth.
 
@@ -141,7 +141,7 @@ type User = z.infer<typeof UserSchema>;
 
 This "Validation-First" approach is critical for **Resumable** apps. Because state is often coming from a "stringified" source (the HTML), we need to validate it the moment it "resumes" in the browser.
 
-### Effect Thinking: Dependency Injection with Types
+## Effect Thinking: Dependency Injection with Types
 
 I've largely moved away from global singleton managers, opting instead for **environmental types** to handle dependency injection.
 
@@ -160,7 +160,7 @@ function processOrder(orderId: string, { db, logger }: Env) {
 
 This makes testing incredibly easy and allows us to swap out "Browser Services" for "Server Services" seamlessly while keeping the business logic 100% type-safe.
 
-### Case Study: The "any" Refactor
+## Case Study: The "any" Refactor
 
 I recently audited a legacy app that was 40% `any`. The team was terrified to touch the data-fetching layer because they didn't know what shape the data actually was.
 
@@ -171,13 +171,13 @@ We applied three steps:
 
 Within three months, their production error rate dropped by 70%. **TypeScript isn't just a language; it's a safety harness for your business.**
 
-### Conclusion: Types as the Foundation
+## Conclusion: Types as the Foundation
 
 TypeScript is the glue that holds these systems together. It allows us to build robust applications that are resilient to the complexities of the web.
 
 Stop treating TypeScript as an obstacle. Start treating it as a powerful architectural tool. When your types are sound, your architecture is sound.
 
-### The "Serializability Bound" Utility
+## The "Serializability Bound" Utility
 
 One of the most useful utilities in my toolkit is the `SerializabilityBound<T>` helper. As I mentioned in the Server Actions guide, we need to ensure that data passed across the network is pure data.
 

@@ -148,7 +148,7 @@ export function MemoSandbox() {
 
 By profiling this sandbox with logs, you observe that even though `ChildComponent` is wrapped in `React.memo`, it re-renders every time you click the parent button because `handleClick` gets a new reference.
 
-![React DevTools Profiler showing unnecessary re-renders due to prop changes](/static/images/blog/build-in-public/react-profiler-unnecessary-rerenders.png)
+![React DevTools Profiler showing unnecessary re-renders due to prop changes](https://ik.imagekit.io/bqu15hkfo/build-in-public/react-profiler-unnecessary-rerenders.png)
 
 Uncommenting the `useCallback` hook freezes the child renders. These sandbox runs build a clear understanding of the referential equality models described in [React Docs: useMemo](https://react.dev/reference/react/useMemo) and [React Docs: useCallback](https://react.dev/reference/react/useCallback).
 

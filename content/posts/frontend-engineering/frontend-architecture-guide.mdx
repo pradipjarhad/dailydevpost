@@ -25,31 +25,21 @@ faqs:
 thumbnailAlt: "A definitive guide to frontend system design and Next.js architecture patterns."
 ---
 
-I still remember the exact commit that broke everything. 
+I still remember the exact commit that broke everything. I had just moved a massive React app to the Next.js App Router, expecting fast loads and tiny bundles—only to check Vercel six months later and find our bundle hadn't shrunk at all because of `'use client'` sprawl and `useEffect` waterfalls.
 
-I had just moved a massive React app to the Next.js App Router. I was excited, expecting fast page loads, tiny JavaScript files, and a great developer experience. 
+<AeoAnswer>
+**What is modern frontend architecture?**  
+Modern frontend architecture is server-first: React Server Components handle data fetching and heavy rendering on the server, while the browser receives minimal HTML and small interactive islands. After tearing down a legacy SPA and adopting this model, I cut our client bundle size by 65%.
+</AeoAnswer>
 
-But old habits die hard. 
+## Why Legacy SPA Habits Break Server-First Apps
 
-When a component threw an error because `window` didn't exist on the server, I slapped `'use client'` at the top of the file to fix it. When two nested components needed the same data, I reached for a massive global state provider. When a form needed validation, I built a rigid backend API and fetched it from a `useEffect` hook.
+When a component threw an error because `window` didn't exist on the server, I slapped `'use client'` at the top of the file to fix it. When two nested components needed the same data, I reached for a massive global state provider. Cleaning up a legacy codebase is like cleaning up my toddler Shree's playroom—you think you're done, and then you find a hidden mess in the corner.
 
-Six months later, I checked the Vercel metrics dashboard. My stomach sank.
-
-Our bundle size hadn't shrunk at all. Our app still took ages to load on mobile phones. We hadn't built a modern frontend architecture; we had just built the exact same heavy Single-Page Application, but hid it inside a server-first framework. We fell into the traps that Next.js left open for backwards compatibility.
-
-Cleaning up a legacy codebase is exactly like cleaning up my toddler Shree's playroom—you think you're done, and then you find a massive hidden mess in the corner. I had to tear the architecture down and completely start over. 
-
-This post is the result of that tear-down. Learning is rarely a straight line. I want to share the messy middle of getting frontend architecture wrong first. More importantly, I want to share the hard-earned lessons from rebuilding it. After moving to server components, I saw a 65% reduction in bundle size, and the performance benefits were massive.
-
-> **✅ Modern Frontend Architecture:**
-> - Server-first rendering
-> - Minimal client JavaScript
+> **Modern Frontend Architecture Core:**
+> - Server-first rendering with minimal client JavaScript
 > - Edge + Origin hybrid execution
-> - No global state (mostly)
-> - Feature-based code organization
-
-Modern frontend architecture is server-first. Most logic runs on the server using React Server Components, while the browser handles only small interactive parts. This approach improves performance, scalability, and developer experience.
-
+> - Feature-based code organization without unnecessary global state
 ## What is Modern Frontend Architecture?
 
 **What is modern frontend architecture?**  

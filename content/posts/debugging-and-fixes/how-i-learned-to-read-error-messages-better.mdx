@@ -186,6 +186,7 @@ const keywords = post.frontmatter.tags?.map(t => t.toLowerCase());
 ```
 
 It is crucial to understand when to use **optional chaining (`?.`)** versus a **default fallback array (`|| []`)**:
+
 1. **Optional Chaining (`?.`)**: Use this when the property might be missing and you are completely fine with the final value being `undefined`. However, if you pass this value downstream to a component or method that expects an array to render or loop over (e.g. `keywords.map(...)`), the application will still crash because you cannot call `.map()` on `undefined`.
 2. **Default Fallback Array (`|| []`)**: Use this when you *must* return a valid array type to ensure that subsequent loops, map operations, or other methods don't throw an error.
 

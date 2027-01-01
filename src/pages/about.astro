@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import AuthorLayout from '../layouts/AuthorLayout.astro'
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro'
+import { getPublishedPosts } from '../lib/posts'
+import { buildAboutGraph } from '../lib/schema'
+
+const authors = await getCollection('authors')
+const author = authors.find((a) => a.id.replace(/\.mdx?$/, '') === 'default') || authors[0]
+if (!author) {
+  throw new Error('Default author not found in content/authors')
+}
+
+const { Content } = await render(author)
+const latestPosts = (await getPublishedPosts()).slice(0, 3)
+const aboutGraph = buildAboutGraph(author)
+---
+
+<BaseLayout
+  title="About DailyDevPost | Full-Stack Engineering & Technical Mastery"
+  description="The lab for the Craftsman Developer. We document Full-Stack Architecture, .NET Backend Systems, Performance Optimization, and AI-Assisted Engineering."
+  jsonLd={aboutGraph}
+>
+  <Breadcrumbs />
+  <AuthorLayout author={author} latestPosts={latestPosts}>
+    <Content />
+  </AuthorLayout>
+</BaseLayout>

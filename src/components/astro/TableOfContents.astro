@@ -1,0 +1,169 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+export interface Props {
+  headings: MarkdownHeading[]
+}
+
+const { headings } = Astro.props
+const filteredToc = (headings || []).filter((h) => h.depth === 2 || h.depth === 3)
+---
+
+{filteredToc.length >= 2 && (
+  <div class="lg:sticky lg:top-8" id="toc-wrapper">
+    <div class="mb-6 lg:hidden">
+      <button
+        id="toc-mobile-toggle"
+        type="button"
+        class="flex w-full items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4 text-left text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
+        aria-expanded="false"
+      >
+        <span>Table of Contents</span>
+        <span id="toc-mobile-chevron" class="transform transition-transform duration-200">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </button>
+
+      <div
+        id="toc-mobile-content"
+        class="max-h-0 overflow-hidden opacity-0 transition-all duration-300 ease-in-out"
+      >
+        <nav class="rounded-b-lg border border-t-0 border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+          <ul class="list-none space-y-2">
+            {filteredToc.map((item) => (
+              <li class={item.depth === 3 ? 'ml-4' : ''}>
+                <a
+                  href={`#${item.slug}`}
+                  data-toc-link={item.slug}
+                  class="toc-link block text-sm text-gray-600 transition-colors duration-200 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
+                >
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <div class="hidden lg:block">
+      <div class="mb-6 flex items-center gap-2 border-b border-gray-100 pb-2 text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 dark:border-gray-800 dark:text-gray-500">
+        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 6h16M4 12h16M4 18h7" />
+        </svg>
+        Table of Contents
+      </div>
+      <nav class="custom-scrollbar max-h-[calc(100vh-12rem)] overflow-y-auto pr-4">
+        <ul class="list-none space-y-4">
+          {filteredToc.map((item) => (
+            <li class={item.depth === 3 ? 'ml-5' : ''}>
+              <a
+                href={`#${item.slug}`}
+                data-toc-link={item.slug}
+                class="toc-link group flex items-center gap-3 text-[13px] leading-tight text-gray-500 transition-all duration-300 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              >
+                <span class="toc-dot h-1.5 w-1.5 rounded-full bg-gray-200 transition-all duration-300 group-hover:w-3 group-hover:bg-gray-400 dark:bg-gray-700 dark:group-hover:bg-gray-500" />
+                <span>{item.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+)}
+
+<script is:inline>
+  (function () {
+    const toggleBtn = document.getElementById('toc-mobile-toggle');
+    const mobileContent = document.getElementById('toc-mobile-content');
+    const chevron = document.getElementById('toc-mobile-chevron');
+    const links = Array.from(document.querySelectorAll('.toc-link'));
+    if (!links.length) return;
+
+    if (toggleBtn && mobileContent && chevron) {
+      let open = false;
+      toggleBtn.addEventListener('click', () => {
+        open = !open;
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        chevron.classList.toggle('rotate-180', open);
+        if (open) {
+          mobileContent.classList.remove('max-h-0', 'opacity-0', 'overflow-hidden');
+          mobileContent.classList.add('max-h-[70vh]', 'opacity-100', 'mt-2', 'overflow-y-auto', 'custom-scrollbar');
+        } else {
+          mobileContent.classList.add('max-h-0', 'opacity-0', 'overflow-hidden');
+          mobileContent.classList.remove('max-h-[70vh]', 'opacity-100', 'mt-2', 'overflow-y-auto', 'custom-scrollbar');
+        }
+      });
+    }
+
+    const slugs = [...new Set(links.map((l) => l.getAttribute('data-toc-link')).filter(Boolean))];
+    let manualScroll = false;
+
+    function setActive(activeId) {
+      links.forEach((link) => {
+        const id = link.getAttribute('data-toc-link');
+        const active = id === activeId;
+        const dot = link.querySelector('.toc-dot');
+        if (dot) {
+          link.classList.toggle('text-primary-500', active);
+          link.classList.toggle('font-bold', active);
+          link.classList.toggle('text-gray-500', !active);
+          link.classList.toggle('dark:text-gray-400', !active);
+          dot.classList.toggle('w-4', active);
+          dot.classList.toggle('bg-primary-500', active);
+          dot.classList.toggle('w-1.5', !active);
+          dot.classList.toggle('bg-gray-200', !active);
+          dot.classList.toggle('dark:bg-gray-700', !active);
+        } else {
+          link.classList.toggle('text-primary-600', active);
+          link.classList.toggle('font-medium', active);
+          link.classList.toggle('dark:text-primary-400', active);
+        }
+      });
+    }
+
+    function onScroll() {
+      if (manualScroll) return;
+      let current = '';
+      for (const id of slugs) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 120) {
+          current = id;
+        } else if (el) {
+          break;
+        }
+      }
+      if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 50 && slugs.length) {
+        setActive(slugs[slugs.length - 1]);
+        return;
+      }
+      if (current) {
+        setActive(current);
+      } else if (window.scrollY < 100) {
+        setActive('');
+      } else if (slugs.length) {
+        setActive(slugs[0]);
+      }
+    }
+
+    links.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = link.getAttribute('data-toc-link');
+        const target = id ? document.getElementById(id) : null;
+        if (!target) return;
+        manualScroll = true;
+        setActive(id);
+        const offset = target.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: offset, behavior: 'smooth' });
+        setTimeout(() => { manualScroll = false; }, 1000);
+      });
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setTimeout(onScroll, 200);
+  })();
+</script>

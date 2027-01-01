@@ -1,0 +1,119 @@
+---
+import { formatCategoryTitle } from '../../../utils/formatCategoryTitle'
+
+export interface BreadcrumbItem {
+  name: string
+  path: string
+  isLast?: boolean
+}
+
+export interface Props {
+  items?: BreadcrumbItem[]
+  category?: string
+  categoryPath?: string
+}
+
+const { items, category, categoryPath } = Astro.props
+const pathname = Astro.url.pathname
+
+let crumbs: BreadcrumbItem[] = []
+
+if (items) {
+  crumbs = items
+} else if (pathname !== '/') {
+  const baseSegments = pathname.split('/').filter((segment) => segment !== '')
+  const pathSegments: string[] = []
+  for (let i = 0; i < baseSegments.length; i++) {
+    if (
+      baseSegments[i] === 'page' &&
+      i + 1 < baseSegments.length &&
+      !Number.isNaN(Number(baseSegments[i + 1]))
+    ) {
+      i++
+      continue
+    }
+    if (baseSegments[i] === 'category' && i > 0 && baseSegments[i - 1] === 'blog') {
+      continue
+    }
+    pathSegments.push(baseSegments[i])
+  }
+
+  const finalSegments: BreadcrumbItem[] = pathSegments.map((segment, index) => {
+    let href = `/${pathSegments.slice(0, index + 1).join('/')}`
+    if (href === '/blog/category') {
+      href = '/blog'
+    } else if (
+      pathSegments[0] === 'blog' &&
+      index === 1 &&
+      segment !== 'page' &&
+      segment !== 'category'
+    ) {
+      href = `/topics/${segment}`
+    }
+
+    return {
+      name: formatCategoryTitle(segment),
+      path: href,
+      isLast: index === pathSegments.length - 1,
+    }
+  })
+
+  if (category && pathSegments[0] === 'blog' && pathSegments.length === 2) {
+    finalSegments.splice(1, 0, {
+      name: formatCategoryTitle(category),
+      path: categoryPath || `/topics/${category}`,
+      isLast: false,
+    })
+    finalSegments[finalSegments.length - 1].isLast = true
+  }
+
+  crumbs = [{ name: 'Home', path: '/' }, ...finalSegments]
+}
+---
+
+{crumbs.length > 0 && (
+  <nav
+    aria-label="Breadcrumb"
+    class="mb-4 mt-0 block max-w-full overflow-x-auto pb-0 scrollbar-none sm:scrollbar-default"
+    style="-webkit-overflow-scrolling: touch;"
+  >
+    <ol class="inline-flex min-w-0 items-center space-x-1 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+      {crumbs.map((crumb, index) => {
+        const isLast = crumb.isLast || index === crumbs.length - 1
+        return (
+          <li class="flex items-center">
+            {index > 0 && (
+              <svg
+                class="mx-0.5 h-4 w-4 flex-shrink-0 text-gray-500 dark:text-gray-500"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            )}
+            {isLast ? (
+              <span
+                class="max-w-[200px] truncate font-semibold text-gray-900 dark:text-gray-100 sm:max-w-md"
+                aria-current="page"
+              >
+                {crumb.name}
+              </span>
+            ) : (
+              <a
+                href={crumb.path}
+                class="font-medium transition-colors duration-200 hover:text-primary-600 dark:hover:text-primary-400"
+              >
+                <span>{crumb.name}</span>
+              </a>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  </nav>
+)}

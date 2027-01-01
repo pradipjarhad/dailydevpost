@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro'
+import EbookClient from '../components/react/EbookClient'
+import { buildEbookGraph } from '../lib/schema'
+
+const ebookGraph = buildEbookGraph()
+---
+
+<BaseLayout
+  title="The Future-Proof Frontend Developer | eBook"
+  description="Build the skills AI can't replace. Engineering mindset, structured problem-solving, architecture fundamentals, and career growth for frontend developers."
+  image="/static/images/ebook/the-future-proof-frontend-dev/front-page-cover.png"
+  imageWidth={1023}
+  imageHeight={1537}
+  jsonLd={ebookGraph}
+>
+  <Breadcrumbs />
+  <EbookClient client:load />
+</BaseLayout>

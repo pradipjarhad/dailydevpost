@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro'
+import NewsletterSignup from '../components/react/NewsletterSignup'
+import { buildWebPageGraph } from '../lib/schema'
+
+const description =
+  'Subscribe to DailyDevPost for weekly full-stack engineering strategies, performance checklists, and AI workflows.'
+const newsletterGraph = buildWebPageGraph({
+  path: '/newsletter',
+  name: 'Newsletter',
+  description,
+})
+---
+
+<BaseLayout title="Newsletter" description={description} jsonLd={newsletterGraph}>
+  <Breadcrumbs />
+  <div class="divide-y divide-gray-200 dark:divide-gray-700">
+    <div class="space-y-2 pb-8 pt-6 md:space-y-5">
+      <h1 class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+        Newsletter
+      </h1>
+      <p class="text-lg leading-7 text-gray-500 dark:text-gray-400">
+        Weekly developer strategies, performance checklists, and AI workflows that help you ship better code.
+      </p>
+    </div>
+    <div class="py-12">
+      <NewsletterSignup client:visible />
+    </div>
+  </div>
+</BaseLayout>

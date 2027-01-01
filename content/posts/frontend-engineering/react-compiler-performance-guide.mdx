@@ -1,5 +1,7 @@
 ---
 title: "React Compiler 2026: Say Goodbye to useMemo & useCallback Forever"
+seoTitle: "React Compiler Deep Dive: Is useMemo Dead?"
+seoDescription: "How the React Compiler automates memoization, eliminates manual useMemo/useCallback boilerplate, and improves INP."
 date: 2026-02-17
 lastmod: 2026-06-07
 slug: "react-compiler-performance-guide"
@@ -26,7 +28,7 @@ I recently went through one of my React codebases and deleted every single `useM
 
 The React Compiler is a build-time tool that automates component memoization, ensuring that components only re-render when their primitive dependencies actually change, which significantly reduces CPU overhead.
 
-### The Memoization Tax
+## The Memoization Tax
 
 React's core model is "re-render everything on state change." This is a beautiful, simple mental model, but it comes with a "tax." If you change a single string in a top-level provider, every single component below it re-renders by default - even if they don't use that string.
 
@@ -34,20 +36,20 @@ To fix this, we used `React.memo`, `useMemo`, and `useCallback`. But these tools
 
 The React Compiler solves this by making memoization **"Automatic and Implicit."**
 
-### Under the Hood: How the Compiler Thinks
+## Under the Hood: How the Compiler Thinks
 
 The React Compiler is a build-time tool (typically a Babel or SWC plugin) that performs deep static analysis of your code. It doesn't just "guess" what to memoize; it understands the entire data flow of your component.
 
-#### 1. Static Analysis & AST
+### 1. Static Analysis & AST
 The compiler parses your code into an Abstract Syntax Tree (AST). It maps out every variable, every function, and every dependency.
 
-#### 2. Data Flow Traversal
+### 2. Data Flow Traversal
 It tracks where a prop comes from and where it goes. If it sees that `const filteredList` only depends on `props.items`, it realizes it can memoize `filteredList` automatically.
 
-#### 3. Granular Memoization
+### 3. Granular Memoization
 This is the "magic" part. Manual `useMemo` is block-level. You memoize a whole object or a whole array. The React Compiler can memoize at the **expression level**. It might realize that only one specific property of an object needs to be tracked, allowing for much finer-grained updates than we could ever achieve manually.
 
-### The Death of useMemo and useCallback
+## The Death of useMemo and useCallback
 
 Removing manual memoization makes the codebase significantly cleaner:
 
@@ -73,7 +75,7 @@ const handleClick = () => {
 
 The code is 40% cleaner. It reads like plain JavaScript. And yet, when I look at the compiled output, the compiler has injected sophisticated memoization logic that is actually *smarter* than my manual attempt (because it handles edge cases I would have missed).
 
-### The New Law: The Rules of React
+## The New Law: The Rules of React
 
 The compiler is powerful, but it is also strict. For it to work, your components **must be pure**. The "Rules of React" are no longer helpful suggestions—they are compiler constraints.
 
@@ -83,7 +85,7 @@ The compiler is powerful, but it is also strict. For it to work, your components
 
 Pure functions are also significantly easier for the JIT compiler to optimize, leading to lower CPU usage and a better carbon footprint.
 
-### Performance: The "Zero-Effort" Benchmark
+## Performance: The "Zero-Effort" Benchmark
 
 I recently migrated a complex analytics dashboard to the React Compiler. This dashboard had hundreds of small components, dozens of filters, and real-time data streaming.
 
@@ -94,7 +96,7 @@ I recently migrated a complex analytics dashboard to the React Compiler. This da
 
 The best part? I didn't write a single line of optimization code. I just enabled the compiler. This is the first time in my career that performance has become a build-time commodity rather than a runtime struggle.
 
-### The Connection: Resumability and Server Actions
+## The Connection: Resumability and Server Actions
 
 The React Compiler is an essential piece of the [Server Actions](/blog/server-actions-vs-useeffect-fetching) puzzle. 
 
@@ -102,7 +104,7 @@ When you use [Resumability](/blog/advanced-typescript-resumability-guide), React
 
 Without the compiler, resumable frameworks would have to download much more JavaScript to "re-sync" the state. The compiler makes the "Server-First" dream possible.
 
-### Case Study: Deleting the "Trust Issue"
+## Case Study: Deleting the "Trust Issue"
 
 On a project I consulted for, the team was debugging a shopping cart that occasionally showed the wrong price. It turned out to be a manual `useMemo` with a missing dependency: the developer had added `itemPrice` but forgot `discountCode`.
 
@@ -110,7 +112,7 @@ By switching to the React Compiler, they didn't just fix the bug—they eliminat
 
 We've deleted a major trust issue between the developer and the re-render cycle.
 
-### Conclusion: React as a Compiled Language
+## Conclusion: React as a Compiled Language
 
 React is no longer just a library where you call functions. It has become a language compiled for performance.
 

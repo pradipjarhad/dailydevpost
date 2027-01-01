@@ -1,0 +1,267 @@
+---
+import { getCollection } from 'astro:content'
+import { formatCategoryTitle } from '../../utils/formatCategoryTitle'
+import {
+  getCategoryCounts,
+  getPostCategory,
+  getPostPath,
+  getReadingTime,
+  slugify,
+  type PostEntry,
+} from '../lib/posts'
+
+export interface PaginationProps {
+  totalPages: number
+  currentPage: number
+}
+
+export interface Props {
+  posts: PostEntry[]
+  allPublishedPosts: PostEntry[]
+  title: string
+  pagination?: PaginationProps
+}
+
+const { posts, allPublishedPosts, title, pagination } = Astro.props
+const pathname = Astro.url.pathname
+const basePath = pathname.replace(/\/$/, '').replace(/\/page\/\d+$/, '')
+
+const categoryCounts = getCategoryCounts(allPublishedPosts)
+const sortedCategories = Object.keys(categoryCounts).sort(
+  (a, b) => categoryCounts[b] - categoryCounts[a]
+)
+const authors = await getCollection('authors')
+
+const generatePagination = (currentPage: number, totalPages: number) => {
+  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1)
+  if (currentPage <= 3) return [1, 2, 3, 4, '...', totalPages - 1, totalPages]
+  if (currentPage >= totalPages - 2)
+    return [1, 2, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
+  return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages]
+}
+
+const pages = pagination ? generatePagination(pagination.currentPage, pagination.totalPages) : []
+const prevPage = pagination ? pagination.currentPage - 1 > 0 : false
+const nextPage = pagination ? pagination.currentPage + 1 <= pagination.totalPages : false
+const prevPageNumber = pagination ? Math.max(1, pagination.currentPage - 1) : 1
+const nextPageNumber = pagination ? Math.min(pagination.totalPages, pagination.currentPage + 1) : 1
+---
+
+<div>
+  <div class="pb-6 pt-6">
+    <h1 class="mb-8 text-center text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
+      {title}
+    </h1>
+  </div>
+
+  <!-- Mobile Category Filters Toggle -->
+  <div class="mb-6 flex items-center justify-between px-4 md:hidden">
+    <span class="text-lg font-bold text-primary-500">Category Filters</span>
+    <button id="mobile-cat-toggle" type="button" aria-label="Toggle Category Filters">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Category Pills Navigation -->
+  <div id="cat-pills-nav" class="mb-10 hidden justify-center gap-3 px-4 sm:px-0 md:flex md:flex-wrap">
+    <a
+      href="/blog"
+      class={`rounded-md px-3 py-2 text-center text-sm font-medium transition-colors sm:px-4 sm:py-2 ${
+        pathname === '/blog' || pathname.startsWith('/blog/page/')
+          ? 'bg-primary-500 text-white shadow-md'
+          : 'border border-gray-100 bg-white text-gray-700 shadow-sm hover:text-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:text-primary-400'
+      }`}
+    >
+      All Blogs
+    </a>
+    {sortedCategories.map((cat) => {
+      const catSlug = slugify(cat)
+      const isActive = pathname.includes(`/topics/${catSlug}`) || pathname.includes(`/blog/category/${catSlug}`)
+      return (
+        <a
+          href={`/topics/${catSlug}`}
+          class={`rounded-md px-3 py-2 text-center text-sm font-medium transition-colors sm:px-4 sm:py-2 ${
+            isActive
+              ? 'bg-primary-500 text-white shadow-md'
+              : 'border border-gray-100 bg-white text-gray-700 shadow-sm hover:text-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:text-primary-400'
+          }`}
+        >
+          <span class="line-clamp-1">{formatCategoryTitle(cat)}</span>
+        </a>
+      )
+    })}
+  </div>
+
+  <!-- Posts Grid -->
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+    {posts.map((post) => {
+      const path = getPostPath(post)
+      const category = getPostCategory(post)
+      const postCategory = category ? formatCategoryTitle(category) : 'Uncategorized'
+      const rt = getReadingTime(post)
+      const authorId = (post.data.authors && post.data.authors[0]) || 'default'
+      const author = authors.find((a) => a.id.replace(/\.mdx?$/, '') === authorId) || authors[0]
+      const formattedDate = post.data.date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      })
+
+      return (
+        <div class="group flex h-full flex-1 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 dark:shadow-gray-800/40">
+          {post.data.thumbnail && (
+            <a href={`/${path}`} class="relative block aspect-[3/2] w-full flex-shrink-0 overflow-hidden">
+              <img
+                src={post.data.thumbnail}
+                alt={post.data.thumbnailAlt || post.data.title}
+                width="600"
+                height="400"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          )}
+
+          <div class="flex flex-1 flex-col p-6">
+            <div class="mb-4 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-500">
+              <a href={`/topics/${slugify(category)}`} class="text-gray-500 transition-colors hover:text-primary-500">
+                {postCategory}
+              </a>
+              <span class="flex items-center gap-1 text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-[14px] w-[14px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {rt.text.replace('min read', 'mins')}
+              </span>
+            </div>
+
+            <a href={`/${path}`} class="group mb-3 block">
+              <h3 class="line-clamp-2 text-[22px] font-bold leading-snug text-gray-900 transition-colors group-hover:text-primary-500 dark:text-gray-100">
+                {post.data.title}
+              </h3>
+            </a>
+
+            <div class="prose mb-6 line-clamp-3 max-w-none text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+              {post.data.summary}
+            </div>
+
+            <div class="mt-auto"></div>
+
+            <div class="relative mb-5 flex w-full items-center">
+              <div class="absolute inset-x-0 h-px bg-gray-100 dark:bg-gray-700" />
+              <div class="absolute inset-x-0 h-px origin-left scale-x-0 bg-primary-500 transition-transform duration-500 ease-out group-hover:scale-x-100" />
+              <span class="absolute right-0 -translate-x-4 bg-white pl-2 text-primary-500 opacity-0 transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:opacity-100 dark:bg-gray-800">
+                <svg width="6" height="10" viewBox="0 0 8 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L6 6L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                {author?.data.avatar && (
+                  <div class="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full border border-gray-100 dark:border-gray-700">
+                    <img src={author.data.avatar} alt={author.data.name} class="h-full w-full object-cover" loading="lazy" />
+                  </div>
+                )}
+                <div class="flex flex-col justify-center">
+                  <a href="/about" class="mb-1 text-[14px] font-bold leading-none text-gray-900 transition-colors hover:text-primary-500 dark:text-gray-100">
+                    {author?.data.name}
+                  </a>
+                  <span class="line-clamp-1 text-[12px] leading-none text-gray-500 dark:text-gray-400">
+                    {author?.data.occupation || author?.data.company}
+                  </span>
+                </div>
+              </div>
+              <div class="mt-1 flex flex-col items-center text-[12px] text-gray-400 dark:text-gray-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mb-1 h-[14px] w-[14px] opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <time datetime={post.data.date.toISOString()} class="font-medium">{formattedDate}</time>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    })}
+  </div>
+
+  {pagination && pagination.totalPages > 1 && (
+    <div class="flex flex-col items-center justify-center pb-12 pt-10">
+      <nav aria-label="Pagination Navigation" class="flex items-center space-x-1 sm:space-x-2">
+        {prevPage ? (
+          <a
+            href={prevPageNumber === 1 ? `${basePath || '/blog'}` : `${basePath}/page/${prevPageNumber}`}
+            rel="prev"
+            aria-label="Previous Page"
+            class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm transition-all duration-200 hover:border-primary-300 hover:bg-gray-50 hover:text-primary-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-primary-500 dark:hover:bg-gray-700 dark:hover:text-primary-400"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+          </a>
+        ) : (
+          <span class="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-lg border border-transparent text-gray-400 dark:text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+          </span>
+        )}
+
+        <div class="flex items-center space-x-1 sm:space-x-2">
+          {pages.map((page) =>
+            page === '...' ? (
+              <span class="flex h-10 w-8 cursor-default items-center justify-center text-gray-500 dark:text-gray-400">...</span>
+            ) : (
+              <a
+                href={page === 1 ? `${basePath || '/blog'}` : `${basePath}/page/${page}`}
+                class={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-all duration-200 ${
+                  page === pagination.currentPage
+                    ? 'bg-primary-500 text-white shadow-md'
+                    : 'border border-gray-200 bg-white text-gray-700 hover:border-primary-300 hover:bg-gray-50 hover:text-primary-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-primary-500 dark:hover:bg-gray-700 dark:hover:text-primary-400'
+                }`}
+              >
+                {page}
+              </a>
+            )
+          )}
+        </div>
+
+        {nextPage ? (
+          <a
+            href={`${basePath}/page/${nextPageNumber}`}
+            rel="next"
+            aria-label="Next Page"
+            class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm transition-all duration-200 hover:border-primary-300 hover:bg-gray-50 hover:text-primary-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-primary-500 dark:hover:bg-gray-700 dark:hover:text-primary-400"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            </svg>
+          </a>
+        ) : (
+          <span class="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-lg border border-transparent text-gray-400 dark:text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            </svg>
+          </span>
+        )}
+      </nav>
+    </div>
+  )}
+</div>
+
+<script is:inline>
+  (function () {
+    const toggle = document.getElementById('mobile-cat-toggle');
+    const nav = document.getElementById('cat-pills-nav');
+    if (!toggle || !nav) return;
+    toggle.addEventListener('click', () => {
+      const isHidden = nav.classList.contains('hidden');
+      nav.classList.toggle('hidden', !isHidden);
+      nav.classList.toggle('grid', isHidden);
+      nav.classList.toggle('grid-cols-2', isHidden);
+    });
+  })();
+</script>

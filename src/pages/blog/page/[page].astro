@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import ListLayoutWithCategories from '../../../layouts/ListLayoutWithCategories.astro'
+import Breadcrumbs from '../../../components/astro/Breadcrumbs.astro'
+import siteMetadata from '../../../lib/siteMetadata'
+import { getPublishedPosts, type PostEntry } from '../../../lib/posts'
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts()
+  const postsPerPage = siteMetadata.postsPerPage || 6
+  const totalPages = Math.ceil(posts.length / postsPerPage)
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const pageNumber = i + 2
+    return {
+      params: { page: String(pageNumber) },
+      props: {
+        pagePosts: posts.slice(postsPerPage * (pageNumber - 1), postsPerPage * pageNumber),
+        allPublishedPosts: posts,
+        currentPage: pageNumber,
+        totalPages,
+      },
+    }
+  })
+}
+
+interface Props {
+  pagePosts: PostEntry[]
+  allPublishedPosts: PostEntry[]
+  currentPage: number
+  totalPages: number
+}
+
+const { pagePosts, allPublishedPosts, currentPage, totalPages } = Astro.props
+const prevUrl =
+  currentPage === 2
+    ? `${siteMetadata.siteUrl}/blog`
+    : `${siteMetadata.siteUrl}/blog/page/${currentPage - 1}`
+const nextUrl =
+  currentPage < totalPages ? `${siteMetadata.siteUrl}/blog/page/${currentPage + 1}` : undefined
+---
+
+<BaseLayout
+  title={`Blog - Page ${currentPage}`}
+  description={`Browse page ${currentPage} of ${totalPages} in the DailyDevPost engineering article archive.`}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
+  robots="noindex, follow"
+>
+  <Breadcrumbs />
+  <ListLayoutWithCategories
+    posts={pagePosts}
+    allPublishedPosts={allPublishedPosts}
+    pagination={{ currentPage, totalPages }}
+    title="All Posts"
+  />
+</BaseLayout>

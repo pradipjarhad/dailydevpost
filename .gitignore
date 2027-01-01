@@ -12,6 +12,11 @@
 # testing
 /coverage
 
+# astro & cloudflare
+/.astro/
+/dist/
+/.wrangler/
+
 # next.js
 /.next/
 /.open-next/

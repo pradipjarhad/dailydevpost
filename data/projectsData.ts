@@ -9,7 +9,7 @@ const projectsData = [
   {
     title: 'DailyDevPost Publication Platform',
     description:
-      'Open-source Next.js 15 + Contentlayer 2 + Cloudflare Workers (OpenNext) publishing stack powering DailyDevPost, complete with AEO blocks, FAQ JSON-LD, and KBar search.',
+      'Open-source Astro 5 + React 19 + Cloudflare Workers publishing stack powering DailyDevPost, complete with AEO blocks, FAQ JSON-LD, and KBar search.',
     imgSrc: '/static/images/blog/build-in-public/why-i-chose-this-tech-stack-for-my-developer-blog.png',
     href: 'https://github.com/pradipjarhad/dailydevpost',
   },

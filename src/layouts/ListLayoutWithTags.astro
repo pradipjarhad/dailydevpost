@@ -1,0 +1,118 @@
+---
+import siteMetadata from '../lib/siteMetadata'
+import { formatDate, getPostPath, getTagCounts, slugify, type PostEntry } from '../lib/posts'
+import Tag from '../components/astro/Tag.astro'
+
+export interface Props {
+  posts: PostEntry[]
+  allPublishedPosts: PostEntry[]
+  title: string
+}
+
+const { posts, allPublishedPosts, title } = Astro.props
+const pathname = Astro.url.pathname
+const tagCounts = getTagCounts(allPublishedPosts)
+const sortedTags = Object.keys(tagCounts).sort((a, b) => a.localeCompare(b))
+---
+
+<div>
+  <div class="py-4">
+    <h1 class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:hidden sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+      {title}
+    </h1>
+  </div>
+  <div class="flex sm:space-x-24">
+    <div class="hidden h-full max-h-screen min-w-[280px] max-w-[280px] flex-wrap overflow-auto rounded bg-gray-50 pt-5 shadow-md dark:bg-gray-900/70 dark:shadow-gray-800/40 sm:flex">
+      <div class="px-6 py-4">
+        {pathname.startsWith('/blog') ? (
+          <h3 class="font-bold uppercase text-primary-500">All Posts</h3>
+        ) : (
+          <a
+            href="/blog"
+            class="font-bold uppercase text-gray-700 hover:text-primary-500 dark:text-gray-300 dark:hover:text-primary-500"
+          >
+            All Posts
+          </a>
+        )}
+        <ul>
+          {sortedTags
+            .filter((t) => tagCounts[t] >= 3)
+            .map((t) => {
+              const isCurrent = decodeURI(pathname.split('/tags/')[1] || '').replace(/\/$/, '') === t
+              return (
+                <li class="my-3">
+                  {isCurrent ? (
+                    <h3 class="inline px-3 py-2 text-sm font-bold uppercase text-primary-500">
+                      {`${t} (${tagCounts[t]})`}
+                    </h3>
+                  ) : (
+                    <a
+                      href={`/tags/${slugify(t)}`}
+                      class="px-3 py-2 text-sm font-medium uppercase text-gray-500 hover:text-primary-500 dark:text-gray-300 dark:hover:text-primary-500"
+                      aria-label={`View posts tagged ${t}`}
+                    >
+                      {`${t} (${tagCounts[t]})`}
+                    </a>
+                  )}
+                </li>
+              )
+            })}
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <ul>
+        {posts.map((post) => {
+          const path = getPostPath(post)
+          return (
+            <li class="py-5">
+              <article class="flex flex-col space-y-2 xl:space-y-0">
+                <dl>
+                  <dt class="sr-only">Published on</dt>
+                  <dd class="text-base font-medium leading-6 text-gray-500 dark:text-gray-400">
+                    <time datetime={post.data.date.toISOString()}>
+                      {formatDate(post.data.date, siteMetadata.locale)}
+                    </time>
+                  </dd>
+                </dl>
+                <div class="space-y-3">
+                  <div>
+                    <h2 class="text-2xl font-bold leading-8 tracking-tight">
+                      <a href={`/${path}`} class="text-gray-900 dark:text-gray-100">
+                        {post.data.title}
+                      </a>
+                    </h2>
+                    <div class="flex flex-wrap">
+                      {(post.data.tags || []).map((tag) => (
+                        <Tag text={tag} linked={(tagCounts[slugify(tag)] || 0) >= 3} />
+                      ))}
+                    </div>
+                  </div>
+                  {post.data.thumbnail && (
+                    <div class="relative aspect-[3/2] w-full max-w-md overflow-hidden rounded-lg">
+                      <a href={`/${path}`}>
+                        <img
+                          src={post.data.thumbnail}
+                          alt={post.data.thumbnailAlt || post.data.title}
+                          width="600"
+                          height="400"
+                          class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                    </div>
+                  )}
+                  <div class="prose max-w-none text-gray-500 dark:text-gray-400">
+                    {post.data.summary}
+                  </div>
+                </div>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+---
+import SocialIcon from '../components/social-icons'
+import type { AuthorEntry, PostEntry } from '../lib/posts'
+import { getPostSlug } from '../lib/posts'
+
+export interface Props {
+  author: AuthorEntry
+  latestPosts?: PostEntry[]
+}
+
+const { author, latestPosts = [] } = Astro.props
+const { name, avatar, occupation, company, email, twitter, linkedin, github } = author.data
+---
+
+<div class="divide-y divide-gray-200 dark:divide-gray-700">
+  <div class="space-y-2 pb-8 pt-6 md:space-y-5">
+    <h1 class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+      About
+    </h1>
+  </div>
+  <div class="items-start space-y-2 xl:grid xl:grid-cols-3 xl:gap-x-8 xl:space-y-0">
+    <div class="flex flex-col items-center space-x-2 pt-8">
+      {avatar && (
+        <img
+          src={avatar}
+          alt="avatar"
+          width="192"
+          height="192"
+          class="h-48 w-48 rounded-full object-cover"
+        />
+      )}
+      <h2 class="pb-2 pt-4 text-2xl font-bold leading-8 tracking-tight">{name}</h2>
+      <div class="text-gray-500 dark:text-gray-400">{occupation}</div>
+      <div class="text-gray-500 dark:text-gray-400">{company}</div>
+      <div class="flex space-x-3 pt-6">
+        {email && <SocialIcon kind="mail" href={`mailto:${email}`} />}
+        {github && <SocialIcon kind="github" href={github} />}
+        {linkedin && <SocialIcon kind="linkedin" href={linkedin} />}
+        {twitter && <SocialIcon kind="twitter" href={twitter} />}
+      </div>
+    </div>
+    <div class="prose max-w-none pb-8 pt-8 dark:prose-invert xl:col-span-2">
+      <slot />
+
+      {latestPosts.length > 0 && (
+        <div class="mt-10 border-t border-gray-200 pt-8 dark:border-gray-700">
+          <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-gray-100">Latest Dispatches</h2>
+          <ul class="space-y-3">
+            {latestPosts.map((post) => (
+              <li>
+                <a
+                  href={`/blog/${getPostSlug(post)}`}
+                  class="font-semibold text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+                >
+                  {post.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<div
+  class="fixed left-0 right-0 top-0 z-[100] h-1 w-full bg-transparent"
+  aria-hidden="true"
+>
+  <div
+    id="reading-progress-bar"
+    class="h-full bg-primary-500 shadow-[0_0_10px_rgba(14,165,233,0.5)] transition-all duration-150 ease-out"
+    style="width: 0%"
+  ></div>
+</div>
+
+<script is:inline>
+  (function () {
+    const bar = document.getElementById('reading-progress-bar');
+    if (!bar) return;
+    function update() {
+      const currentProgress = window.scrollY;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollHeight > 0) {
+        const pct = +(currentProgress / scrollHeight).toFixed(2) * 100;
+        bar.style.width = pct + '%';
+      }
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+</script>
