@@ -18,6 +18,7 @@ export default function ArticleImage({
     const parts = src.split('/')
     const filename = parts[parts.length - 1]
     resolvedAlt = filename.split('.')[0].replace(/-/g, ' ')
+
   }
 
   return (
