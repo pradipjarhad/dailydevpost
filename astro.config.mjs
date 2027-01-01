@@ -68,7 +68,7 @@ export default defineConfig({
   integrations: [react(), mdx(), tailwind({ applyBaseStyles: false })],
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'hover',
+    defaultStrategy: 'tap',
   },
   vite: {
     envPrefix: ['PUBLIC_', 'NEXT_PUBLIC_'],
